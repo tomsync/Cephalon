@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="Cephalon.Core/Cephalon.Core.csproj" Id="6310fcf7-67c9-42d1-9c8e-d1c9d6359364" />
+  <Project Path="Cephalon.Extensions/Cephalon.Extensions.csproj" Id="4237cbed-0387-4f99-8933-a1c534d7873f" />
+  <Project Path="Neza.Api/Neza.Api.csproj" />
+</Solution>

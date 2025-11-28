@@ -1,0 +1,6 @@
+@Neza.Api_HostAddress = http://localhost:5147
+
+GET {{Neza.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

@@ -4,6 +4,14 @@
 /// Represents a weather forecast for a specific date, including temperature information and an optional summary
 /// description.
 /// </summary>
+/// <remarks>
+/// - The <see cref="Date"/> property indicates the date for which the forecast is applicable.
+/// - The <see cref="TemperatureC"/> property provides the temperature in degrees Celsius.
+/// - The <see cref="TemperatureF"/> property calculates the temperature in degrees Fahrenheit based on the Celsius value.
+/// - The <see cref="Summary"/> property can hold a brief description of the weather conditions.
+/// - This class can be used in API responses to convey weather forecast data.
+/// </remarks>
+/// <example>{"json":{}}</example>
 public class WeatherForecast
 {
     /// <summary>

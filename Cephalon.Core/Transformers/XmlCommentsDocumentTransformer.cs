@@ -153,7 +153,7 @@ internal sealed class XmlCommentsDocumentTransformer : IOpenApiDocumentTransform
                     // Render example using raw HTML so the "Example:" label is not wrapped in a <p>
                     // but the code block remains. Use single newline when appending so spacing matches Remarks.
                     var exampleText = match.Example.Trim();
-                    var exampleHtml = $"✔ <em>Example:</em><pre><code>{WebUtility.HtmlEncode(exampleText)}</code></pre>";
+                    var exampleHtml = $"✔ <em>Example:</em>\n<code>{WebUtility.HtmlEncode(exampleText)}</code>";
 
                     propSchema.Description = string.IsNullOrWhiteSpace(propSchema.Description)
                         ? exampleHtml

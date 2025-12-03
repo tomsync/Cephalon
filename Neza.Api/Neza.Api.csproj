@@ -10,10 +10,6 @@
 
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.0" />
-    <PackageReference Include="Microsoft.Extensions.ApiDescription.Server" Version="10.0.0">
-      <PrivateAssets>all</PrivateAssets>
-      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-    </PackageReference>
     <!-- Removed explicit Microsoft.OpenApi package to avoid version conflict with the OpenAPI source generator -->
     <PackageReference Include="Scalar.Aspire" Version="0.7.4" />
     <PackageReference Include="Scalar.AspNetCore" Version="2.11.0" />
@@ -24,8 +20,8 @@
 	  <ProjectReference Include="..\Cephalon.Core\Cephalon.Core.csproj" />
 	</ItemGroup>
 
-  <PropertyGroup>
+  <!--<PropertyGroup>
     <InterceptorsNamespaces>$(InterceptorsNamespaces);Microsoft.AspNetCore.OpenApi.Generated</InterceptorsNamespaces>
-  </PropertyGroup>
+  </PropertyGroup>-->
 	
 </Project>

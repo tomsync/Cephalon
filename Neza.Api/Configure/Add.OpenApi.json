@@ -1,0 +1,26 @@
+{
+  "OpenApi": {
+    "SecuritySchemes": [
+      {
+        "Name": "Bearer",
+        "Type": "Http",
+        "Scheme": "bearer",
+        "BearerFormat": "JWT",
+        "In": "Header",
+        "Description": "JWT Bearer authentication"
+      },
+      {
+        "Name": "x-api-key",
+        "Type": "ApiKey",
+        "In": "Header",
+        "Description": "API key header"
+      }
+      {
+        "Name": "x-clinet-id",
+        "Type": "ApiKey",
+        "In": "Header",
+        "Description": "lient identifier header"
+      }
+    ]
+  }
+}

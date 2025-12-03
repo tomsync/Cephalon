@@ -6,7 +6,7 @@
     <Nullable>enable</Nullable>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <DocumentationFile></DocumentationFile>
-    <GenerateOpenApiDocuments>false</GenerateOpenApiDocuments>
+    <!--<GenerateOpenApiDocuments>false</GenerateOpenApiDocuments>-->
   </PropertyGroup>
 
   <ItemGroup>

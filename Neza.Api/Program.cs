@@ -19,22 +19,9 @@ builder.Services.AddEndpointsApiExplorer();
 
 var app = builder.Build();
 
+app.UseCoreSystem();
 
 
-if (app.Environment.IsDevelopment())
-{
-    app.MapOpenApi("/openapi/{documentName}.json").CacheOutput();
-
-    app.MapScalarApiReference(options =>
-    {
-        options.Theme = ScalarTheme.Default;
-        options
-            .WithTitle("My SaaS API Docs")
-            .WithOpenApiRoutePattern("/openapi/{documentName}.json")
-            .AddDocument("v1", "Version 1", "openapi/v1.json", isDefault: true)
-            .AddDocument("v2", "Version 2", "openapi/v2.json");
-    });
-}
 
 app.UseHttpsRedirection();
 

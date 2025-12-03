@@ -5,7 +5,7 @@ using Microsoft.Extensions.Hosting;
 
 namespace Cephalon.Core.Setup;
 
-internal static class SetupAuthenticationService
+internal static class SetupServiceAuthentication
 {
     public static void AddAuthentication(this IHostApplicationBuilder builder)
     {        
@@ -29,6 +29,5 @@ internal static class SetupAuthenticationService
             //     IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(configuration["Jwt:Key"]))
             // };
         });
-
     }
 }

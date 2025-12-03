@@ -1,46 +1,54 @@
 ﻿using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.OpenApi;
+using Microsoft.Extensions.Configuration;
 using Microsoft.OpenApi;
 namespace Cephalon.Core.Transformers;
 
-internal sealed class SecuritySchemeTransformer(IAuthenticationSchemeProvider authenticationSchemeProvider) : IOpenApiDocumentTransformer
+internal sealed class SecuritySchemeTransformer(IAuthenticationSchemeProvider authenticationSchemeProvider,IConfiguration configuration) : IOpenApiDocumentTransformer
 {
     public async Task TransformAsync(OpenApiDocument document, OpenApiDocumentTransformerContext context, CancellationToken cancellationToken)
-    {
-        var authenticationSchemes = await authenticationSchemeProvider.GetAllSchemesAsync();
+    {        
+        var openApiSettings = configuration.GetSection("OpenApi").GetSection("SecuritySchemes").Get<IEnumerable<OpenApiSecurityScheme>>();
+        if(openApiSettings is null || !openApiSettings.Any())
+            return;
 
-        // Prepare security schemes to add (Bearer only when available; always add ApiKey and ClientId)
+        var authenticationSchemes = await authenticationSchemeProvider.GetAllSchemesAsync();
         var securitySchemes = new Dictionary<string, IOpenApiSecurityScheme>();
 
-        if (authenticationSchemes.Any(authScheme => authScheme.Name == "Bearer"))
+        foreach (var scheme in openApiSettings.Where(x=>!string.IsNullOrEmpty(x.Name)).ToArray())
         {
-            securitySchemes["Bearer"] = new OpenApiSecurityScheme
+            var openApiScheme = new OpenApiSecurityScheme
             {
-                Type = SecuritySchemeType.Http,
-                Scheme = "bearer",
-                In = ParameterLocation.Header,
-                BearerFormat = "Json Web Token",
-                Description = "JWT Bearer authentication"
+                Type = scheme.Type,
+                Name = scheme.Name,
+                In = scheme.In,
+                Description = scheme.Description                    
             };
+
+            if (!string.IsNullOrEmpty(scheme.Scheme))
+            {
+                openApiScheme.Scheme = scheme.Scheme;
+            }
+            if(!string.IsNullOrEmpty(scheme.BearerFormat))
+            {
+                openApiScheme.BearerFormat = scheme.BearerFormat;
+            }
+            if (scheme.OpenIdConnectUrl is not null)
+            {
+                openApiScheme.OpenIdConnectUrl = scheme.OpenIdConnectUrl;
+            }
+            if (scheme.Flows is not null)
+            {
+                openApiScheme.Flows = scheme.Flows;
+            }
+            if(scheme.Extensions is not null)
+            {
+                openApiScheme.Extensions = scheme.Extensions;
+            }
+
+            securitySchemes[scheme.Name] = openApiScheme;
         }
-
-        // API Key header
-        securitySchemes["x-api-key"] = new OpenApiSecurityScheme
-        {
-            Type = SecuritySchemeType.ApiKey,
-            Name = "x-api-key",
-            In = ParameterLocation.Header,
-            Description = "API key header"
-        };
-
-        // Client Id header
-        securitySchemes["x-client-id"] = new OpenApiSecurityScheme
-        {
-            Type = SecuritySchemeType.ApiKey,
-            Name = "x-client-id",
-            In = ParameterLocation.Header,
-            Description = "Client identifier header"
-        };
+        
 
         // Ensure components and merge/assign security schemes
         document.Components ??= new OpenApiComponents();

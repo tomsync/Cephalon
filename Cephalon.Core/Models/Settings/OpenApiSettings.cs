@@ -5,14 +5,18 @@ using System.Collections.Generic;
 
 namespace Cephalon.Core.Models.Settings;
 
-public class OpenApiSettings : OpenApiInfo
+public sealed class OpenApiSettings : OpenApiInfo
 {
+    public bool Enabled { get; set; } = true;
+    public bool UseXmlComment { get; set; } = true;
     public string DocumentName { get; set; } = "v1";
     public string RoutePattern { get; set; } = "/openapi/{documentName}.json";
     public string[] ListVersions { get; set; } = Array.Empty<string>(); // [v1,v2]
     public bool IncludeSecurity { get; set; } = true;
     public List<OpenApiServerSettings> Servers { get; set; } = new();
     public ScalarSettings Scalar { get; set; } = new();
+
+    public IEnumerable<OpenApiSecurityScheme> SecuritySchemes { get; set; }
 }
 
 

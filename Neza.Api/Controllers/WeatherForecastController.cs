@@ -11,22 +11,40 @@ namespace Neza.Api.Controllers
             "Freezing", "Bracing", "Chilly", "Cool", "Mild", "Warm", "Balmy", "Hot", "Sweltering", "Scorching"
         ];
 
+        ///// <summary>
+        ///// Retrieves a collection of weather forecast data for the next five days.
+        ///// </summary>
+        ///// <returns>An enumerable collection of <see cref="WeatherForecast"/> objects, each representing the forecast for a
+        ///// single day.</returns>
+        //[HttpGet("GetList")]
+        //public IEnumerable<WeatherForecast> GetList()
+        //{
+        //    return Enumerable.Range(1, 5).Select(index => new WeatherForecast
+        //    {
+        //        Date = DateOnly.FromDateTime(DateTime.Now.AddDays(index)),
+        //        TemperatureC = Random.Shared.Next(-20, 55),
+        //        Summary = Summaries[Random.Shared.Next(Summaries.Length)]
+        //    })
+        //    .ToArray();
+        //}
+
+
         /// <summary>
-        /// Retrieves a collection of weather forecast data for the next five days.
+        /// Retrieves a weather forecast data for a day.
         /// </summary>
-        /// <returns>An enumerable collection of <see cref="WeatherForecast"/> objects, each representing the forecast for a
+        /// <returns>An data of <see cref="WeatherForecast"/> object, each representing the forecast for a
         /// single day.</returns>
-        [HttpGet(Name = "GetWeatherForecast")]
-        public IEnumerable<WeatherForecast> Get()
+        [HttpGet]
+        public WeatherForecast Get()
         {
-            return Enumerable.Range(1, 5).Select(index => new WeatherForecast
+            return new WeatherForecast
             {
-                Date = DateOnly.FromDateTime(DateTime.Now.AddDays(index)),
+                Date = DateOnly.FromDateTime(DateTime.Now),
                 TemperatureC = Random.Shared.Next(-20, 55),
                 Summary = Summaries[Random.Shared.Next(Summaries.Length)]
-            })
-            .ToArray();
+            };
         }
+
 
         [HttpPost]
         public IActionResult Post([FromBody] WeatherForecast forecast)

@@ -4,6 +4,8 @@ using System.Net;
 using System.Text;
 using System.Xml.Linq;
 using System.Linq;
+using System;
+using System.Collections.Generic;
 
 
 namespace Cephalon.Core.Transformers;
@@ -372,10 +374,428 @@ internal sealed class XmlCommentsDocumentTransformer : IOpenApiDocumentTransform
                             ? exampleHtml
                             : (operation.Description + Environment.NewLine + exampleHtml);
                     }
+
+
+                    // NEW: Append a clickable model link to the primary response description if it references a component schema.
+                    // Also attempt to detect inline schemas (scalar UI) by matching properties to component schemas or array item shapes.
+                    // NEW: Promote response schemas to component references (เพื่อให้ Scalar ทำลิงก์ที่ type chip ได้)
+                    //      และเติมลิงก์ไปยัง model ใน response.Description
+                    if (document.Components?.Schemas != null && operation.Responses?.Count > 0)
+                    {
+                        try
+                        {
+                            foreach (var (_, rawResponse) in operation.Responses)
+                            {
+                                if (rawResponse is not OpenApiResponse response)
+                                    continue;
+
+                                if (response.Content is null || response.Content.Count == 0)
+                                    continue;
+
+                                foreach (var mediaType in response.Content.Values.OfType<OpenApiMediaType>())
+                                {
+                                    // mediaType.Schema is an IOpenApiSchema in some SDKs/versions.
+                                    // Try to obtain a concrete OpenApiSchema instance before calling GetModelIdFromSchema.
+                                    var iSchema = mediaType.Schema;
+                                    if (iSchema == null)
+                                        continue;
+
+                                    // Prefer direct cast when possible
+                                    var concreteSchema = iSchema as OpenApiSchema;
+
+                                    // Some implementations wrap a concrete OpenApiSchema (e.g. via a `Schema` or `Value` property).
+                                    // Try common reflection fallbacks to extract the inner OpenApiSchema.
+                                    if (concreteSchema == null)
+                                    {
+                                        try
+                                        {
+                                            var schemaProp = iSchema.GetType().GetProperty("Schema") ?? iSchema.GetType().GetProperty("Value");
+                                            concreteSchema = schemaProp?.GetValue(iSchema) as OpenApiSchema;
+                                        }
+                                        catch
+                                        {
+                                            concreteSchema = null;
+                                        }
+                                    }
+
+                                    // If we still don't have a concrete OpenApiSchema, skip — GetModelIdFromSchema expects OpenApiSchema.
+                                    if (concreteSchema == null)
+                                        continue;
+
+                                    // หาชื่อ model จาก schema (รองรับ array / nested / inline)
+                                    var modelId = GetModelIdFromSchema(concreteSchema, document);
+                                    if (string.IsNullOrWhiteSpace(modelId))
+                                        continue;
+
+                                    // 1) ถ้ามี component ชื่อนี้อยู่จริง ให้ promote ให้เป็น reference
+                                    var isArray = concreteSchema.Type.HasValue &&
+                                                  concreteSchema.Type.Value.HasFlag(JsonSchemaType.Array);
+
+                                    var href = $"#model/{WebUtility.UrlEncode(modelId.ToLowerInvariant())}";                                    
+
+                                    //var link = $"<a href=\"{href}\">🔗{WebUtility.HtmlEncode(modelId)}</a>";
+                                    var link = $"<a href=\"{href}\">🔗 See model</a>";
+
+                                    //response.Description = string.IsNullOrWhiteSpace(response.Description)
+                                    //    ? block
+                                    //    : response.Description + Environment.NewLine + block;
+
+                                    if (document.Components.Schemas.ContainsKey(modelId))
+                                    {
+                                        if (isArray)
+                                        {
+                                            // array ของ model -> สร้าง $ref ใน items เพื่อให้ UI แสดงลิงก์
+                                            mediaType.Schema = new OpenApiSchema
+                                            {
+                                                Type = JsonSchemaType.Array,
+                                                Items = new OpenApiSchemaReference(modelId, document),
+                                                Description = concreteSchema.Description + link
+                                            };
+                                        }
+                                        else
+                                        {
+                                            // single model -> เปลี่ยนเป็น ref schema เพื่อให้ UI ทำลิงก์ที่ชื่อ model ได้
+                                            mediaType.Schema = new OpenApiSchemaReference(modelId, document)
+                                            {
+                                                Description = concreteSchema.Description
+                                            };
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        catch
+                        {
+                            // ไม่ให้ error จากส่วนตกแต่ง docs ทำให้ openapi พัง
+                        }
+                    }
                 }
             }
         }
 
         return Task.CompletedTask;
+    }
+
+    // เปรียบเทียบ schema แบบหยาบ ๆ ว่าน่าจะเป็น modelเดีียวกันไหม
+    // - handle array: เทียบ item schema
+    // - handle object: เทียบชื่อ property และ reference id/type ของ property
+    private static bool SchemasProbablyEqual(OpenApiSchema a, OpenApiSchema b, int depth = 0)
+    {
+        if (a is null || b is null) return false;
+        if (ReferenceEquals(a, b)) return true;
+        if (depth > 4) return true; // กัน recursion ลึกเกินไป
+
+        var aIsArray = a.Type.HasValue && a.Type.Value.HasFlag(JsonSchemaType.Array);
+        var bIsArray = b.Type.HasValue && b.Type.Value.HasFlag(JsonSchemaType.Array);
+
+        // ถ้าอันใดอันหนึ่งเป็น array แต่อีกอันไม่ใช่ => ไม่เท่ากัน
+        if (aIsArray != bIsArray)
+            return false;
+
+        if (aIsArray && bIsArray)
+        {
+            if (a.Items is not OpenApiSchema aItem || b.Items is not OpenApiSchema bItem)
+                return false;
+
+            return SchemasProbablyEqual(aItem, bItem, depth + 1);
+        }
+
+        // ถ้าเป็น object มี properties ทั้งคู่
+        if (a.Properties != null && b.Properties != null)
+        {
+            var aKeys = new HashSet<string>(a.Properties.Keys, StringComparer.OrdinalIgnoreCase);
+            var bKeys = new HashSet<string>(b.Properties.Keys, StringComparer.OrdinalIgnoreCase);
+
+            if (!aKeys.SetEquals(bKeys))
+                return false;
+
+            // เช็ค type / reference ของแต่ละ property แบบหยาบ ๆ
+            foreach (var key in aKeys)
+            {
+                if (a.Properties[key] is not OpenApiSchema ap ||
+                    b.Properties[key] is not OpenApiSchema bp)
+                {
+                    continue;
+                }
+
+                var aRef = ap.Id;
+                var bRef = bp.Id;
+
+                if (!string.IsNullOrEmpty(aRef) &&
+                    !string.IsNullOrEmpty(bRef) &&
+                    !string.Equals(aRef, bRef, StringComparison.OrdinalIgnoreCase))
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// พยายามหาชื่อ model (component schema id) จาก schema ของ response
+    /// รองรับ:
+    /// - schema ที่เป็น reference โดยตรง
+    /// - array / nested array
+    /// - inline object ที่มี shape เหมือน component ใด component หนึ่ง
+    /// - inline object ที่มี property เดียวที่เป็น reference
+    /// </summary>
+    private static string? GetModelIdFromSchema(
+        OpenApiSchema? schema,
+        OpenApiDocument document,
+        int depth = 0)
+    {
+        if (schema is null || document is null) return null;
+        if (depth > 8) return null; // guard recursion
+
+        // Helper: try to extract reference id via common properties or reflection
+        static string? ExtractReferenceId(OpenApiSchema s)
+        {
+            if (s is null) return null;
+
+            // direct Id first
+            if (!string.IsNullOrWhiteSpace(s.Id))
+                return s.Id;
+
+
+            //if(s.Id != null || s.Items?.Id != null || s.Items?.Items?.Id != null || s.Items?.Items?.Items?.Id != null
+            //    || s.DynamicRef != null
+            // )
+            //{
+            //    var sid = s.DynamicRef;
+            //    var xxxx = "";
+
+            //}
+
+            // check for a Reference property via reflection
+            var refProp = s.Items?.GetType().GetProperty("Reference");
+            if (refProp != null)
+            {
+                var reference = refProp.GetValue(s.Items);
+                if (reference != null)
+                {
+                    var idProp = reference.GetType().GetProperty("Id") ?? reference.GetType().GetProperty("id");
+                    if (idProp != null)
+                    {
+                        var val = idProp.GetValue(reference) as string;
+                        if (!string.IsNullOrWhiteSpace(val))
+                            return val;
+                    }
+
+                    // maybe the reference object's ToString contains the ref
+                    var txt = reference.ToString();
+                    if (!string.IsNullOrWhiteSpace(txt))
+                    {
+                        txt = txt.Trim();
+                        if (txt.Length >= 2 && txt.StartsWith("\"") && txt.EndsWith("\""))
+                            txt = txt[1..^1];
+                        // If it looks like a JSON Pointer, try to extract last segment
+                        if (txt.Contains("/"))
+                            return txt.Split('/').Last();
+                        return txt;
+                    }
+                }
+            }
+
+            // Some SDKs may expose a "$ref" property (rare) — try it
+            var dollarProp = s.GetType().GetProperty("$ref") ?? s.GetType().GetProperty("Ref") ?? s.GetType().GetProperty("ref");
+            if (dollarProp != null)
+            {
+                var val = dollarProp.GetValue(s) as string;
+                if (!string.IsNullOrWhiteSpace(val))
+                {
+                    if (val.Contains("/"))
+                        return val.Split('/').Last();
+                    return val;
+                }
+            }
+
+            return null;
+        }
+
+        // Helper: produce readable debug dump of a schema
+        static string DumpSchemaInfo(OpenApiSchema s, int depth = 0)
+        {
+            var indent = new string(' ', depth * 2);
+            var sb = new StringBuilder();
+
+            sb.AppendLine($"{indent}Type: {s.GetType().FullName}");
+            sb.AppendLine($"{indent}Id: '{s.Id}'");
+            sb.AppendLine($"{indent}Title: '{s.Title}'");
+            sb.AppendLine($"{indent}Schema.Type: '{s.Type?.ToString() ?? "null"}'");
+
+            var refId = ExtractReferenceId(s);
+            sb.AppendLine($"{indent}ExtractedRef: '{refId}'");
+
+            if (s.Items is OpenApiSchema item)
+            {
+                sb.AppendLine($"{indent}Items:");
+                sb.Append(DumpSchemaInfo(item, depth + 1));
+            }
+
+            if (s.Properties != null && s.Properties.Count > 0)
+            {
+                sb.AppendLine($"{indent}Properties: [{string.Join(", ", s.Properties.Keys)}]");
+                // show first few property types
+                foreach (var kvp in s.Properties.Take(5))
+                {
+                    sb.AppendLine($"{indent}  - {kvp.Key}: {kvp.Value?.GetType().FullName} id='{kvp.Value?.Id}'");
+                }
+            }
+
+            if (s.Extensions != null && s.Extensions.Count > 0)
+            {
+                sb.AppendLine($"{indent}Extensions: [{string.Join(", ", s.Extensions.Keys)}]");
+            }
+
+            return sb.ToString();
+        }
+
+        // Debug dump at entry (will appear in Debug output window)
+        try
+        {
+            System.Diagnostics.Debug.WriteLine("GetModelIdFromSchema - entering:");
+            System.Diagnostics.Debug.WriteLine(DumpSchemaInfo(schema));
+        }
+        catch
+        {
+            // swallow diagnostics failure
+        }
+
+        // 0) If schema is a reference wrapper, prefer that
+        var refIdTop = ExtractReferenceId(schema);
+        if (!string.IsNullOrWhiteSpace(refIdTop) &&
+            document.Components?.Schemas != null &&
+            document.Components.Schemas.ContainsKey(refIdTop))
+        {
+            return refIdTop;
+        }
+
+        // 1) direct Id (some SDKs set Id)
+        if (!string.IsNullOrWhiteSpace(schema.Id) &&
+            document.Components?.Schemas != null &&
+            document.Components.Schemas.ContainsKey(schema.Id))
+        {
+            return schema.Id;
+        }
+
+        // 2) array -> inspect Items (the item may be a reference wrapper)
+        var isArray = schema.Type.HasValue && schema.Type.Value.HasFlag(JsonSchemaType.Array);
+        if (isArray && schema.Items is OpenApiSchema itemSchema)
+        {
+            var itemRef = ExtractReferenceId(itemSchema);
+            if (!string.IsNullOrWhiteSpace(itemRef) &&
+                document.Components?.Schemas != null &&
+                document.Components.Schemas.ContainsKey(itemRef))
+            {
+                return itemRef;
+            }
+
+            var itemId = GetModelIdFromSchema(itemSchema, document, depth + 1);
+            if (!string.IsNullOrEmpty(itemId))
+                return itemId;
+        }
+
+        // 3) inline object shaped like a component
+        if (schema.Properties != null &&
+            schema.Properties.Count > 0 &&
+            document.Components?.Schemas != null)
+        {
+            // 3.1 single-property that is a reference
+            if (schema.Properties.Count == 1)
+            {
+                var onlyProp = schema.Properties.Values.First() as OpenApiSchema;
+                if (onlyProp != null)
+                {
+                    var onlyRef = ExtractReferenceId(onlyProp);
+                    if (!string.IsNullOrWhiteSpace(onlyRef) &&
+                        document.Components.Schemas.ContainsKey(onlyRef))
+                    {
+                        return onlyRef;
+                    }
+
+                    if (!string.IsNullOrWhiteSpace(onlyProp.Id) &&
+                        document.Components.Schemas.ContainsKey(onlyProp.Id))
+                    {
+                        return onlyProp.Id;
+                    }
+                }
+            }
+
+            // 3.2 shape matching
+            foreach (var kvp in document.Components.Schemas)
+            {
+                if (kvp.Value is OpenApiSchema candidate &&
+                    SchemasProbablyEqual(schema, candidate))
+                {
+                    return kvp.Key;
+                }
+            }
+        }
+
+        // 4) Title or x-schema-id
+        if (!string.IsNullOrWhiteSpace(schema.Title))
+            return schema.Title;
+
+        if (schema.Extensions != null &&
+            schema.Extensions.TryGetValue("x-schema-id", out var ext))
+        {
+            string? extValue = null;
+            if (ext != null)
+            {
+                var prop = ext.GetType().GetProperty("Value") ?? ext.GetType().GetProperty("value");
+                if (prop != null)
+                {
+                    extValue = prop.GetValue(ext) as string;
+                }
+
+                if (string.IsNullOrWhiteSpace(extValue))
+                {
+                    extValue = ext.ToString()?.Trim();
+                    if (!string.IsNullOrEmpty(extValue) && extValue.Length >= 2 &&
+                        extValue.StartsWith("\"") && extValue.EndsWith("\""))
+                    {
+                        extValue = extValue[1..^1];
+                    }
+                }
+            }
+
+            if (!string.IsNullOrWhiteSpace(extValue))
+                return extValue;
+        }
+
+        // 5) recurse into nested properties for a candidate
+        if (schema.Properties != null)
+        {
+            foreach (var kvp in schema.Properties)
+            {
+                if (kvp.Value is OpenApiSchema propSchema)
+                {
+                    var nestedId = GetModelIdFromSchema(propSchema, document, depth + 1);
+                    if (!string.IsNullOrEmpty(nestedId))
+                        return nestedId;
+                }
+            }
+        }
+
+        // Nothing found — log full dump for later inspection
+        try
+        {
+            System.Diagnostics.Debug.WriteLine("GetModelIdFromSchema - no match, final dump:");
+            System.Diagnostics.Debug.WriteLine(DumpSchemaInfo(schema));
+            if (document.Components?.Schemas != null)
+            {
+                System.Diagnostics.Debug.WriteLine("Available component schema keys: " + string.Join(", ", document.Components.Schemas.Keys));
+            }
+        }
+        catch
+        {
+            // ignore
+        }
+
+        return null;
     }
 }

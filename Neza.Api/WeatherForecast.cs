@@ -12,6 +12,8 @@
 /// - This class can be used in API responses to convey weather forecast data.
 /// </remarks>
 /// <example>{"json":{}}</example>
+/// <seealso cref="Neza.Api.WeatherForecast" />
+/// <seealso href="#/model/weatherforecast">Model: WeatherForecast</seealso>
 public class WeatherForecast
 {
     /// <summary>

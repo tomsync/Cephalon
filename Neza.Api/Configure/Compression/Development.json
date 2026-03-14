@@ -1,0 +1,7 @@
+{
+  "ResponseCompressOptions": {
+    "EnableForHttps": true,
+    "CompressionLevel": "Fastest",
+    "MimeTypes": [ "application/json", "application/xml", "text/plain" ]
+  }
+}

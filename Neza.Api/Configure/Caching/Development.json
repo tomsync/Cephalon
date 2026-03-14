@@ -1,0 +1,121 @@
+{
+  "OutputCacheSettings": {
+    "Enabled": true,
+    "RedisOptions": {
+      "Configuration": "", //localhost:6379
+      "InstanceName": "neza-dev"
+    },
+    "Policies": [
+      {
+        "Name": "NoCache",
+        "DurationSeconds": 0,
+        "VaryByQueryString": [],
+        "VaryByHeader": [],
+        "VaryByRole": false,
+        "Tag": ""
+      },
+      {
+        "Name": "PublicShort",
+        "DurationSeconds": 30,
+        "VaryByQueryString": [],
+        "VaryByHeader": [ "Accept", "Accept-Encoding" ],
+        "VaryByRole": false,
+        "Tag": ""
+      },
+      {
+        "Name": "PublicDefault",
+        "DurationSeconds": 300,
+        "VaryByQueryString": [],
+        "VaryByHeader": [ "Accept", "Accept-Encoding" ],
+        "VaryByRole": false,
+        "Tag": ""
+      },
+      {
+        "Name": "PublicLong",
+        "DurationSeconds": 3600,
+        "VaryByQueryString": [],
+        "VaryByHeader": [ "Accept", "Accept-Encoding" ],
+        "VaryByRole": false,
+        "Tag": ""
+      },
+      {
+        "Name": "PublicShortVaryAllQuery",
+        "DurationSeconds": 30,
+        "VaryByQueryString": [ "*" ],
+        "VaryByHeader": [ "Accept", "Accept-Encoding" ],
+        "VaryByRole": false,
+        "Tag": ""
+      },
+      {
+        "Name": "PublicDefaultVaryAllQuery",
+        "DurationSeconds": 300,
+        "VaryByQueryString": [ "*" ],
+        "VaryByHeader": [ "Accept", "Accept-Encoding" ],
+        "VaryByRole": false,
+        "Tag": ""
+      },
+      {
+        "Name": "PublicLongVaryAllQuery",
+        "DurationSeconds": 3600,
+        "VaryByQueryString": [ "*" ],
+        "VaryByHeader": [ "Accept", "Accept-Encoding" ],
+        "VaryByRole": false,
+        "Tag": ""
+      },
+      {
+        "Name": "PerRoleShort",
+        "DurationSeconds": 30,
+        "VaryByQueryString": [ "*" ],
+        "VaryByHeader": [ "Accept", "Accept-Encoding", "Authorization" ],
+        "VaryByRole": true,
+        "Tag": ""
+      },
+      {
+        "Name": "PerRoleDefault",
+        "DurationSeconds": 300,
+        "VaryByQueryString": [ "*" ],
+        "VaryByHeader": [ "Accept", "Accept-Encoding", "Authorization" ],
+        "VaryByRole": true,
+        "Tag": ""
+      },
+      {
+        "Name": "PerRoleLong",
+        "DurationSeconds": 3600,
+        "VaryByQueryString": [ "*" ],
+        "VaryByHeader": [ "Accept", "Accept-Encoding", "Authorization" ],
+        "VaryByRole": true,
+        "Tag": ""
+      },
+      {
+        "Name": "ByRouteIdTagShort",
+        "DurationSeconds": 30,
+        "VaryByQueryString": [],
+        "VaryByHeader": [ "Accept", "Accept-Encoding" ],
+        "VaryByRole": false,
+        "Tag": "resource:{id}|"
+      },
+      {
+        "Name": "ByRouteIdTagDefault",
+        "DurationSeconds": 300,
+        "VaryByQueryString": [],
+        "VaryByHeader": [ "Accept", "Accept-Encoding" ],
+        "VaryByRole": false,
+        "Tag": "resource:{id}|"
+      },
+      {
+        "Name": "ByRouteIdTagLong",
+        "DurationSeconds": 3600,
+        "VaryByQueryString": [],
+        "VaryByHeader": [ "Accept", "Accept-Encoding" ],
+        "VaryByRole": false,
+        "Tag": "resource:{id}|"
+      }
+    ]
+  },
+  "ResponseCacheOptions": {
+    "Enabled": true,
+    "UseCaseSensitivePaths": false,
+    "MaximumBodySizeBytes": 5242880,
+    "SizeLimitBytes": 52428800
+  }
+}

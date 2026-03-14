@@ -1,32 +1,33 @@
-﻿using Cephalon.Core.Setup;
-using Microsoft.AspNetCore.Authentication;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.AspNetCore.OpenApi;
-using Microsoft.OpenApi;
-using Scalar.AspNetCore;
-using System.Reflection;
-using System.Text;
-using System.Text.Json;
-using System.Text.Json.Nodes;
-using System.Xml.Linq;
+﻿using Cephalon.Core.Contracts;
+using Cephalon.Core.Infrastructures;
+using Cephalon.Core.Interfaces;
+using Cephalon.Core.Setup;
+using Microsoft.AspNetCore.ResponseCompression;
+using Microsoft.EntityFrameworkCore;
+using System.IO.Compression;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.AddCoreSystem(args);
 
-builder.Services.AddEndpointsApiExplorer();
+// Register services before Build
+builder.Services.AddDbContext<WriteDbContext>(opt =>
+    opt.UseNpgsql(builder.Configuration.GetConnectionString("WriteDb")));
 
+builder.Services.AddDbContext<ReadDbContext>(opt =>
+    opt.UseNpgsql(builder.Configuration.GetConnectionString("ReadDb")));
+
+builder.Services.AddHostedService<OutboxPublisherService>();
 
 var app = builder.Build();
 
 app.UseCoreSystem();
 
-
-
-app.UseHttpsRedirection();
-
-app.UseAuthorization();
-
-app.MapControllers();
+if (string.Equals(app.Configuration["DISABLE_APP_RUN"], "true", StringComparison.OrdinalIgnoreCase))
+{
+    return;
+}
 
 await app.RunAsync();
+
+public partial class Program { }

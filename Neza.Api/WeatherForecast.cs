@@ -2,7 +2,7 @@
 
 /// <summary>
 /// Represents a weather forecast for a specific date, including temperature information and an optional summary
-/// description.
+/// description. <see cref="WeatherForecast"/> <seealso cref="WeatherForecast"/> instances can be used to convey weather-related data in applications or services.
 /// </summary>
 /// <remarks>
 /// - The <see cref="Date"/> property indicates the date for which the forecast is applicable.
@@ -48,3 +48,5 @@ public class WeatherForecast
     /// </summary>
     public string? Summary { get; set; }
 }
+
+

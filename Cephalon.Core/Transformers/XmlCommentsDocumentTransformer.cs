@@ -10,7 +10,7 @@ using System.Collections.Generic;
 
 namespace Cephalon.Core.Transformers;
 
-internal sealed class XmlCommentsDocumentTransformer : IOpenApiDocumentTransformer
+public sealed class XmlCommentsDocumentTransformer : IOpenApiDocumentTransformer
 {
     // Combined members from one or more XML doc files.
     // Key = xml "member" name (e.g. "P:Namespace.Type.Property")
@@ -285,6 +285,7 @@ internal sealed class XmlCommentsDocumentTransformer : IOpenApiDocumentTransform
                     if (candidates.Count == 0) continue;
 
                     string? matchKey = _members.Keys
+                        // FIX: also match when member name ends with ".{Candidate}(" (with signature)
                         .FirstOrDefault(k =>
                             k.StartsWith("M:", StringComparison.OrdinalIgnoreCase) &&
                             candidates.Any(c =>

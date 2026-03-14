@@ -1,0 +1,34 @@
+{
+  "Database": {
+    "Provider": "Sqlite" // SqlServer | Postgres | MySql | Oracle | Sqlite ...
+  },
+  "OpenTelemetry": {
+    "Tracing": {
+      "Enabled": true,
+
+      // Choose Exporter: "Otlp" | "Jaeger" | "Zipkin" | "Console" | "None"
+      "Exporter": "None",
+
+      "Otlp": {
+        // Point to ADOT-Collector / OTEL-Collector อะไรก็ได้
+        "Endpoint": "http://adot-collector:4317"
+      },
+      "Jaeger": {
+        // Point to Jaeger gRPC exporter
+        "Endpoint": "http://jaeger:14250"
+      },
+      "Zipkin": {
+        "Endpoint": "http://zipkin:9411/api/v2/spans"
+      }
+    },
+    "Metrics": {
+      "Enabled": true,
+
+      // Choose Exporter: "Otlp" | "Console" | "None"
+      "Exporter": "None",
+      "Otlp": {
+        "Endpoint": "http://adot-collector:4317"
+      }
+    }
+  }
+}

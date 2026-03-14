@@ -6,17 +6,75 @@
     <Nullable>enable</Nullable>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <DocumentationFile></DocumentationFile>
-    <!--<GenerateOpenApiDocuments>false</GenerateOpenApiDocuments>-->
+    
+    <!-- Performance optimizations -->
+    <TieredCompilation>true</TieredCompilation>
+    <TieredCompilationQuickJit>true</TieredCompilationQuickJit>
+    <PublishReadyToRun>true</PublishReadyToRun>
+    <PublishTrimmed>false</PublishTrimmed>
+
+	  <!-- Suppress OpenTelemetry AutoInstrumentation check-->
+	<SkippedInstrumentations>$(SkippedInstrumentations);StackExchange.Redis</SkippedInstrumentations>
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.AspNetCore.Authentication" Version="2.3.0" />
-    <PackageReference Include="Microsoft.AspNetCore.Authentication.Core" Version="2.3.0" />
-    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.0" />
-    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.0" />
-    <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" Version="10.0.0" />
-    <PackageReference Include="Scalar.AspNetCore" Version="2.11.0" />
-    <PackageReference Include="Scalar.AspNetCore.Microsoft" Version="2.10.3" />
+    <PackageReference Include="Aspire.StackExchange.Redis.OutputCaching" Version="13.1.0" />
+    <PackageReference Include="Azure.Monitor.OpenTelemetry.Exporter" Version="1.6.0" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication" Version="2.3.9" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.Core" Version="2.3.9" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.3" />
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.3" />
+    <PackageReference Include="Microsoft.AspNetCore.OutputCaching.StackExchangeRedis" Version="10.0.3" />
+    <PackageReference Include="Microsoft.AspNetCore.SignalR.StackExchangeRedis" Version="10.0.3" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.3" />
+    <PackageReference Include="Microsoft.Extensions.Caching.StackExchangeRedis" Version="10.0.3" />
+    <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" Version="10.0.3" />
+    <PackageReference Include="MySql.Data.OpenTelemetry" Version="9.6.0" />
+    <PackageReference Include="Npgsql" Version="10.0.1" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.0" />
+    <PackageReference Include="Npgsql.OpenTelemetry" Version="10.0.1" />
+    <PackageReference Include="OpenTelemetry" Version="1.15.0" />
+    <PackageReference Include="OpenTelemetry.AutoInstrumentation" Version="1.14.1" />
+    <PackageReference Include="OpenTelemetry.AutoInstrumentation.Loader" Version="1.14.1" />
+    <PackageReference Include="OpenTelemetry.AutoInstrumentation.Runtime.Managed" Version="1.14.1" />
+    <PackageReference Include="OpenTelemetry.AutoInstrumentation.Runtime.Native" Version="1.14.1" />
+    <PackageReference Include="OpenTelemetry.AutoInstrumentation.StartupHook" Version="1.14.1" />
+    <PackageReference Include="OpenTelemetry.Contrib.Instrumentation.AWS" Version="1.0.2" />
+    <PackageReference Include="OpenTelemetry.Exporter.InMemory" Version="1.15.0" />
+    <PackageReference Include="OpenTelemetry.Exporter.Jaeger" Version="1.5.1" />
+    <PackageReference Include="OpenTelemetry.Exporter.OneCollector" Version="1.15.0" />
+    <PackageReference Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" Version="1.15.0" />
+    <PackageReference Include="OpenTelemetry.Exporter.Zipkin" Version="1.15.0" />
+    <PackageReference Include="OpenTelemetry.Instrumentation.AspNetCore" Version="1.15.0" />
+    <PackageReference Include="OpenTelemetry.Instrumentation.AWS" Version="1.15.0" />
+    <PackageReference Include="OpenTelemetry.Instrumentation.Http" Version="1.15.0" />
+    <PackageReference Include="OpenTelemetry.Instrumentation.Runtime" Version="1.15.0" />
+    <PackageReference Include="Oracle.ManagedDataAccess.OpenTelemetry" Version="23.26.100" />
+    <PackageReference Include="Scalar.AspNetCore" Version="2.12.37" />
+    <PackageReference Include="Scalar.AspNetCore.Microsoft" Version="2.12.37" />
+    <PackageReference Include="Serilog.AspNetCore" Version="10.0.0" />
+    <PackageReference Include="Serilog.Enrichers.Span" Version="3.1.0" />
+    <PackageReference Include="Serilog.Expressions" Version="5.0.0" />
+    <PackageReference Include="Serilog.Extensions.Hosting" Version="10.0.0" />
+    <PackageReference Include="Serilog.Formatting.Elasticsearch" Version="10.0.0" />
+    <PackageReference Include="Serilog.Formatting.OpenSearch" Version="1.3.0" />
+    <PackageReference Include="Serilog.Sinks.Console" Version="6.1.1" />
+    
+    <!-- NEW: Performance-focused packages -->
+    <!--<PackageReference Include="System.Threading.Channels" Version="10.0.1" />
+    <PackageReference Include="System.Collections.Immutable" Version="10.0.1" />-->
+    <PackageReference Include="Microsoft.Extensions.ObjectPool" Version="10.0.3" />
+    <PackageReference Include="Microsoft.Extensions.Caching.Memory" Version="10.0.3" />
+    <PackageReference Include="StackExchange.Redis" Version="2.10.14" />
+    <PackageReference Include="WolverineFx" Version="5.15.0" />
+    <PackageReference Include="WolverineFx.FluentValidation" Version="5.15.0" />
+    <PackageReference Include="WolverineFx.Http" Version="5.15.0" />
+    <PackageReference Include="WolverineFx.Http.FluentValidation" Version="5.15.0" />
+    <PackageReference Include="WolverineFx.Http.Marten" Version="5.15.0" />
+    <PackageReference Include="WolverineFx.Marten" Version="5.15.0" />
+    <PackageReference Include="WolverineFx.Postgresql" Version="5.15.0" />
+    <PackageReference Include="WolverineFx.RDBMS" Version="5.15.0" />
+    <PackageReference Include="WolverineFx.Redis" Version="5.15.0" />
   </ItemGroup>
 
   <ItemGroup>
@@ -24,10 +82,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Infrastructures\" />
+    <Folder Include="Configures\" />
     <Folder Include="Extensions\" />
     <Folder Include="Filters\" />
-    <Folder Include="Behaviors\" />
     <Folder Include="Convertors\" />
     <Folder Include="Services\" />
   </ItemGroup>

@@ -1,0 +1,90 @@
+{
+  "Serilog": {
+    "MinimumLevel": {
+      "Default": "Information",
+      "Override": {
+        "Microsoft": "Warning",
+        "System": "Warning"
+      }
+    },
+
+    // เลือก library ของ sink ที่ใช้ (optional)
+    "Using": [
+      "Serilog.Sinks.Console",
+      "Serilog.Sinks.File"
+      //"Serilog.Enrichers.Environment",
+      //"Serilog.Enrichers.Thread",
+      //"Serilog.Enrichers.Process",
+      //"Serilog.Enrichers.CorrelationId",
+      //"Serilog.Sinks.Seq",
+      //"Serilog.Sinks.Elasticsearch"
+    ],
+
+    // **WriteTo**: จะส่ง log ไปกี่ที่ก็ได้
+    "WriteTo": [
+      //{
+      //  "Name": "Console",
+      //  "Args": {
+      //    "outputTemplate": "[{Timestamp:HH:mm:ss} {Level:u3}] {SourceContext} {Message:lj}{NewLine}{Exception}",
+      //    "formatter": "Serilog.Formatting.Json.JsonFormatter, Serilog"
+      //  }
+      //},
+      {
+        "Name": "File",
+        "Args": {
+          "path": "Logs/log-.json",
+          "formatter": "Serilog.Formatting.Json.JsonFormatter, Serilog",
+          "rollingInterval": "Day",
+          "shared": true,
+          "fileSizeLimitBytes": 10485760,
+          "rollOnFileSizeLimit": true
+        }
+      }
+      //{
+      //  // ---- ถ้าต้องการ Seq ----
+      //  "Name": "Seq",
+      //  "Args": {
+      //    "serverUrl": "http://seq:5341",
+      //    "apiKey": "YOUR_SEQ_API_KEY"
+      //  }
+      //},
+      //{
+      //  // ---- ถ้าต้องการเก็บที่ OpenSearch / Elasticsearch ----
+      //  "Name": "Elasticsearch",
+      //  "Args": {
+      //    "nodeUris": "http://opensearch:9200",
+      //    "indexFormat": "defn-logs-{0:yyyy.MM.dd}",
+      //    "autoRegisterTemplate": true,
+      //    "autoRegisterTemplateVersion": "ESv7"
+      //  }
+      //}
+    ],
+
+    "Enrich": [
+      "FromLogContext",
+      //"WithMachineName",
+      //"WithThreadName",
+      //"WithProcessId",
+      //"WithProcessName",
+      //"WithSpan",
+      //"WithThreadId",
+      //"WithContext",
+      //"WithThreadId",
+      //"WithClientIp"
+      //"WithMemoryUsage",
+      //"WithMemoryUsageExact",
+      //"WithAssemblyName",
+      //"WithRequestUserId",
+      //"WithMemory",
+      //"WithCorrelationId",
+      //{
+      //  "Name": "WithRequestHeader",
+      //  "Args": { "headerName": "User-Agent" }
+      //},
+      //{
+      //  "Name": "WithUserClaims",
+      //  "Args": { "claimNames": [ "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier", "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress" ] }
+      //}
+    ]
+  }
+}

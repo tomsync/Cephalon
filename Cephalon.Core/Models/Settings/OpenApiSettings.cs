@@ -7,10 +7,11 @@ namespace Cephalon.Core.Models.Settings;
 
 public sealed class OpenApiSettings : OpenApiInfo
 {
+    public const string SettingSection = "OpenApi";
     public bool Enabled { get; set; } = true;
     public bool UseXmlComment { get; set; } = true;
     public string DocumentName { get; set; } = "v1";
-    public string RoutePattern { get; set; } = "/openapi/{documentName}.json";
+    public string RoutePrefix { get; set; } = "/openapi/";
     public string[] ListVersions { get; set; } = Array.Empty<string>(); // [v1,v2]
     public bool IncludeSecurity { get; set; } = true;
     public List<OpenApiServerSettings> Servers { get; set; } = new();
@@ -29,8 +30,7 @@ public sealed class OpenApiServerSettings
 
 public sealed class ScalarSettings
 {
-    public bool Enabled { get; set; } = true;
-    public string RoutePattern { get; set; } = "/scalar";
+    public bool Enabled { get; set; } = true;    
     public string? Title { get; set; }
     public ScalarTheme Theme { get; set; } = ScalarTheme.Default;
     public string? BaseUrl { get; set; }

@@ -1,0 +1,24 @@
+{
+  "Localization": {
+    "AutoDiscovery": true,
+    "IncludeSystemAssemblies": false,
+
+    // กำหนดเฉพาะ assemblies ที่มี resource files จริงๆ
+    "IncludeAssemblies": [
+      "Neza.*",
+      "Cephalon.*"
+    ],
+
+    // Exclude ที่เพิ่มเติม
+    "ExcludeAssemblies": [
+      "System.*",
+      "Microsoft.*",
+      "Newtonsoft.*",
+      "NuGet.*",
+      "Scalar.*",
+      "Swashbuckle.*",
+      "*.Tests",
+      "*.Test"
+    ]
+  }
+}

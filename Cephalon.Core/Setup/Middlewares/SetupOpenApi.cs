@@ -1,6 +1,8 @@
 ﻿using Cephalon.Core.Models.Settings;
+using Cephalon.Core.Setup.Middlewares;
 using Cephalon.Core.Transformers;
 using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.OpenApi.Generated;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -8,7 +10,7 @@ using Microsoft.OpenApi;
 using Scalar.AspNetCore;
 using System.Reflection;
 
-namespace Cephalon.Core.Setup;
+namespace Cephalon.Core.Setup.Middlewares;
 
 internal static class SetupOpenApi
 {
@@ -67,6 +69,8 @@ internal static class SetupOpenApi
                         return Task.CompletedTask;
                     });
                     options.AddDocumentTransformer<SecuritySchemeTransformer>();
+                    //options.AddSchemaTransformer(new XmlCommentSchemaTransformer());
+                    //options.AddOperationTransformer(new XmlCommentOperationTransformer());
                     if (openApiSettings.UseXmlComment)
                     {
                         options.AddDocumentTransformer<XmlCommentsDocumentTransformer>();

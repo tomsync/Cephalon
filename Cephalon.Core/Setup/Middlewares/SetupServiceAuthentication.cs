@@ -1,9 +1,10 @@
-﻿using Microsoft.AspNetCore.Authentication.JwtBearer;
+﻿using Cephalon.Core.Setup.Middlewares;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 
-namespace Cephalon.Core.Setup;
+namespace Cephalon.Core.Setup.Middlewares;
 
 internal static class SetupServiceAuthentication
 {

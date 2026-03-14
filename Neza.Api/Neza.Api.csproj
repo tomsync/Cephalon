@@ -5,22 +5,34 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
 	<GenerateDocumentationFile>true</GenerateDocumentationFile>
-	<DocumentationFile></DocumentationFile>
+	<EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.0" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.3" />
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.3" />
     <!-- Removed explicit Microsoft.OpenApi package to avoid version conflict with the OpenAPI source generator -->
-    <PackageReference Include="Scalar.Aspire" Version="0.7.4" />
-    <PackageReference Include="Scalar.AspNetCore" Version="2.11.0" />
-    <PackageReference Include="Scalar.AspNetCore.Microsoft" Version="2.10.3" />
-  </ItemGroup>
+    <PackageReference Include="Scalar.Aspire" Version="0.8.46" />
+    <PackageReference Include="Scalar.AspNetCore" Version="2.12.37" />
+    <PackageReference Include="Scalar.AspNetCore.Microsoft" Version="2.12.37" />
 
+		<!-- Performance monitoring -->
+	  <!--
+		<PackageReference Include="MiniProfiler.AspNetCore.Mvc" version="4.5.4" />
+		-->
+	</ItemGroup>
+	
+	
 	<ItemGroup>
-	  <ProjectReference Include="..\Cephalon.Core\Cephalon.Core.csproj" />
+	  <ProjectReference Include="..\Neza.Features\Neza.Features.csproj" />
 	</ItemGroup>
 
-  <!--<PropertyGroup>
+	<ItemGroup>
+	  <Folder Include="Logs\" />
+	</ItemGroup>
+	
+
+	<!--<PropertyGroup>
     <InterceptorsNamespaces>$(InterceptorsNamespaces);Microsoft.AspNetCore.OpenApi.Generated</InterceptorsNamespaces>
   </PropertyGroup>-->
 	

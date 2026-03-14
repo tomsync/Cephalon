@@ -1,5 +1,12 @@
 <Solution>
+  <Project Path="Cephalon.Benchmark/Cephalon.Benchmark.csproj" Id="88712cab-f02b-4666-b45c-d00b7cf851aa" />
   <Project Path="Cephalon.Core/Cephalon.Core.csproj" Id="6310fcf7-67c9-42d1-9c8e-d1c9d6359364" />
   <Project Path="Cephalon.Extensions/Cephalon.Extensions.csproj" Id="4237cbed-0387-4f99-8933-a1c534d7873f" />
+  <Project Path="Cephalon.Tests/Cephalon.Tests.csproj" Id="b964f4b1-6573-4c38-86b1-f8e838f036a7" />
   <Project Path="Neza.Api/Neza.Api.csproj" />
+  <Project Path="Neza.Benchmark/Neza.Benchmark.csproj" Id="756bf480-0df6-413d-8faf-a86ac3310dc4" />
+  <Project Path="Neza.Entity/Neza.Entity.csproj" Id="92ebfa2d-7687-45af-9a9c-06d27a4deb0b" />
+  <Project Path="Neza.Features/Neza.Features.csproj" Id="f7d98418-9a74-47c2-8fdc-291c6f5d62d4" />
+  <Project Path="Neza.Infrastructure/Neza.Infrastructure.csproj" Id="ffc69260-a896-44f9-9a56-c8b13478a09b" />
+  <Project Path="Neza.Tests/Neza.Tests.csproj" Id="4fdc243b-0254-4c78-8074-9d1552428e25" />
 </Solution>

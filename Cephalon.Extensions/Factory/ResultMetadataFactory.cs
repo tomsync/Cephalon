@@ -93,8 +93,8 @@ public static class ResultMetadataFactory
             message = result.message,
             title = result.title,
             trace_id = result.trace_id,
-            Errors = result.Errors,
-            Metadata = metadata
+            errors = result.errors,
+            metadata = metadata
         };
     }
 

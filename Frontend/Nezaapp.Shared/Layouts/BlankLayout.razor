@@ -1,0 +1,16 @@
+@inherits LayoutComponentBase
+
+<MudLayout>
+    <MudMainContent>
+        <MudContainer MaxWidth="MaxWidth.Small" Class="py-12">
+            <MudPaper Elevation="0" Outlined="true" Class="pa-6">
+                <MudStack Spacing="4">
+                    <div>
+                        <BrandMark Subtitle="Access Portal" />
+                    </div>
+                    @Body
+                </MudStack>
+            </MudPaper>
+        </MudContainer>
+    </MudMainContent>
+</MudLayout>

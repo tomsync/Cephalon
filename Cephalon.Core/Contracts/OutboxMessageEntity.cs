@@ -4,6 +4,7 @@ using System.Text;
 
 namespace Cephalon.Core.Contracts;
 
+[ExcludeRecordHistory]
 public class OutboxMessageEntity
 {
     public Guid Id { get; set; }

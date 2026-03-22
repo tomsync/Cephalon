@@ -11,7 +11,6 @@ using Npgsql;
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
-using Oracle.ManagedDataAccess.OpenTelemetry;
 using Serilog;
 
 namespace Cephalon.Core.Setup.Middlewares;
@@ -81,7 +80,9 @@ internal static class SetupLogs
                     .AddGrpcClientInstrumentation()
                     .AddEntityFrameworkCoreInstrumentation();
 
-                var dbProvider = builder.Configuration.GetSection("Database").GetValue<string>("Provider") ?? "SqlServer";
+                var dbProvider = builder.Configuration.GetSection("Databases:Write").GetValue<string>("Provider")
+                    ?? builder.Configuration.GetSection("Database").GetValue<string>("Provider")
+                    ?? "SqlServer";
                 ConfigDatabaseTracing(tracer,dbProvider);
 
                 // Use original exporter string (case preserved) so ConfigTracingExporter handles it
@@ -114,28 +115,56 @@ internal static class SetupLogs
         switch (dbProvider.ToLowerInvariant())
         {
             case "sqlserver":
-                tracer.AddSqlClientInstrumentation();
+                AddSqlServerTracing(tracer);
                 break;
 
             case "postgres":
             case "postgresql":
             case "npgsql":
-                tracer.AddNpgsql();
+                AddPostgreSqlTracing(tracer);
                 break;
 
             case "mysql":
             case "mysqlconnector":
-                tracer.AddConnectorNet();
+                AddMySqlTracing(tracer);
                 break;
 
             case "oracle":
-                tracer.AddOracleDataProviderInstrumentation();
+                AddOracleTracing(tracer);
                 break;
 
             case "sqlite":
             default:
                 // Using EF Core instrumentation
                 break;
+        }
+    }
+
+    private static void AddSqlServerTracing(TracerProviderBuilder tracer)
+        => tracer.AddSqlClientInstrumentation();
+
+    private static void AddPostgreSqlTracing(TracerProviderBuilder tracer)
+        => tracer.AddNpgsql();
+
+    private static void AddMySqlTracing(TracerProviderBuilder tracer)
+        => tracer.AddConnectorNet();
+
+    private static void AddOracleTracing(TracerProviderBuilder tracer)
+    {
+        var oracleTelemetryType = Type.GetType(
+            "Oracle.ManagedDataAccess.OpenTelemetry.OpenTelemetryExtensions, Oracle.ManagedDataAccess.OpenTelemetry",
+            throwOnError: false);
+
+        var addOracleMethod = oracleTelemetryType?.GetMethod(
+            "AddOracleDataProviderInstrumentation",
+            System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static,
+            binder: null,
+            types: [typeof(TracerProviderBuilder)],
+            modifiers: null);
+
+        if (addOracleMethod is not null)
+        {
+            addOracleMethod.Invoke(null, [tracer]);
         }
     }
 

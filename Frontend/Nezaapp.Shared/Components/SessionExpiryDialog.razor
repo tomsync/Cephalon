@@ -1,0 +1,106 @@
+@implements IDisposable
+
+<MudDialog>
+    <DialogContent>
+        <MudStack Spacing="2">
+            <MudText Typo="Typo.h6">@Title</MudText>
+            <MudText Typo="Typo.body2">
+                @Description
+            </MudText>
+            <MudAlert Severity="Severity.Warning" Dense="true" Variant="Variant.Outlined">
+                @CountdownLabel: @RemainingText
+            </MudAlert>
+        </MudStack>
+    </DialogContent>
+
+    <DialogActions>
+        <MudButton Variant="Variant.Text" Color="Color.Default" OnClick="SignOutNow">@SecondaryButtonText</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="ContinueSession">@PrimaryButtonText</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [Parameter]
+    public string Title { get; set; } = "Session is about to expire";
+
+    [Parameter]
+    public string Description { get; set; }
+        = "เพื่อความปลอดภัย ระบบจะ sign out อัตโนมัติเมื่อหมดเวลา ถ้ายังใช้งานอยู่ให้กดต่ออายุ session";
+
+    [Parameter]
+    public string CountdownLabel { get; set; } = "Remaining time";
+
+    [Parameter]
+    public string PrimaryButtonText { get; set; } = "Continue session";
+
+    [Parameter]
+    public string SecondaryButtonText { get; set; } = "Sign out now";
+
+    [Parameter]
+    public DateTimeOffset Deadline { get; set; }
+
+    [CascadingParameter]
+    private IMudDialogInstance MudDialog { get; set; } = default!;
+
+    private readonly CancellationTokenSource _disposeSource = new();
+    private PeriodicTimer? _timer;
+    private bool _isCompleted;
+
+    private string RemainingText
+    {
+        get
+        {
+            var remaining = Deadline - DateTimeOffset.UtcNow;
+            if (remaining <= TimeSpan.Zero)
+                return "00:00";
+
+            return $"{Math.Floor(remaining.TotalMinutes):00}:{remaining.Seconds:00}";
+        }
+    }
+
+    protected override void OnInitialized()
+    {
+        _ = TickAsync(_disposeSource.Token);
+    }
+
+    private async Task TickAsync(CancellationToken cancellationToken)
+    {
+        _timer = new PeriodicTimer(TimeSpan.FromSeconds(1));
+
+        while (await _timer.WaitForNextTickAsync(cancellationToken))
+        {
+            if (Deadline <= DateTimeOffset.UtcNow)
+            {
+                await InvokeAsync(SignOutNow);
+                return;
+            }
+
+            await InvokeAsync(StateHasChanged);
+        }
+    }
+
+    private void ContinueSession()
+    {
+        if (_isCompleted)
+            return;
+
+        _isCompleted = true;
+        MudDialog.Close(DialogResult.Ok(true));
+    }
+
+    private void SignOutNow()
+    {
+        if (_isCompleted)
+            return;
+
+        _isCompleted = true;
+        MudDialog.Close(DialogResult.Ok(false));
+    }
+
+    public void Dispose()
+    {
+        _disposeSource.Cancel();
+        _timer?.Dispose();
+        _disposeSource.Dispose();
+    }
+}

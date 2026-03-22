@@ -1,14 +1,11 @@
-﻿using Cephalon.Core.Models.Settings;
+using Cephalon.Core.Contracts;
+using Cephalon.Core.Models.Settings;
 using Cephalon.Core.Policy;
 using Cephalon.Extensions;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.OutputCaching;
-using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using System;
-using System.Security.Claims;
-using System.Text;
 
 namespace Cephalon.Core.Setup.Middlewares;
 
@@ -18,6 +15,7 @@ internal static class SetupCache
     {
         ArgumentNullException.ThrowIfNull(builder);
 
+        builder.Services.AddConfiguredDistributedCache(builder.Configuration);
         builder.Services.AddConfiguredOutputCache(builder.Configuration);
 
         var responseCachingEnabled = builder.Configuration.GetValue("ResponseCacheOptions:Enabled", true);
@@ -38,6 +36,33 @@ internal static class SetupCache
         });
     }
 
+    private static IServiceCollection AddConfiguredDistributedCache(this IServiceCollection services, IConfiguration configuration)
+    {
+        ArgumentNullException.ThrowIfNull(services);
+        ArgumentNullException.ThrowIfNull(configuration);
+
+        var settings = configuration.GetSection(DistributedCacheSettings.SectionName).Get<DistributedCacheSettings>() ?? new();
+        if (!settings.Enabled || settings.Provider == CacheProvider.Memory)
+        {
+            services.AddDistributedMemoryCache();
+            return services;
+        }
+
+        services.AddConfiguredRedis(configuration);
+
+        var redisOptions = configuration.GetSection(RedisConnectionOptions.SectionName).Get<RedisConnectionOptions>() ?? new();
+        if (!redisOptions.IsConfigured())
+            throw new InvalidOperationException("DistributedCache is configured to use Redis but RedisConnection is missing.");
+
+        services.AddStackExchangeRedisCache(options =>
+        {
+            options.ConfigurationOptions = redisOptions.ToConfigurationOptions();
+            options.InstanceName = settings.InstanceName;
+        });
+
+        return services;
+    }
+
     private static IServiceCollection AddConfiguredOutputCache(this IServiceCollection services, IConfiguration configuration)
     {
         ArgumentNullException.ThrowIfNull(services);
@@ -47,19 +72,20 @@ internal static class SetupCache
         if (settings is null || !settings.Enabled)
             return services;
 
-        var redisOptions = settings.RedisOptions;
-        if (redisOptions is not null && !string.IsNullOrWhiteSpace(redisOptions.Configuration))
+        if (settings.Provider == CacheProvider.Redis)
         {
+            services.AddConfiguredRedis(configuration);
+
+            var redisOptions = configuration.GetSection(RedisConnectionOptions.SectionName).Get<RedisConnectionOptions>() ?? new();
+            if (!redisOptions.IsConfigured())
+                throw new InvalidOperationException("OutputCacheSettings is configured to use Redis but RedisConnection is missing.");
+
             services.AddStackExchangeRedisOutputCache(options =>
             {
-                options.Configuration = redisOptions.Configuration;
-
-                if (redisOptions.ConfigurationOptions is not null)
-                    options.ConfigurationOptions = redisOptions.ConfigurationOptions;
-
-                options.InstanceName = "{output-cache}:" + (string.IsNullOrWhiteSpace(redisOptions.InstanceName)
+                options.ConfigurationOptions = redisOptions.ToConfigurationOptions();
+                options.InstanceName = "{output-cache}:" + (string.IsNullOrWhiteSpace(settings.InstanceName)
                     ? AppEnvironment.AssemblyName?.Name
-                    : redisOptions.InstanceName);
+                    : settings.InstanceName);
             });
         }
 
@@ -76,27 +102,27 @@ internal static class SetupCache
                 if (string.IsNullOrWhiteSpace(policy.Name))
                     continue;
 
-                options.AddPolicy(policy.Name, ctx =>
+                options.AddPolicy(policy.Name, context =>
                 {
-                    ctx.Cache();
-                    ctx.Expire(TimeSpan.FromSeconds(policy.DurationSeconds > 0 ? policy.DurationSeconds : 30));
+                    context.Cache();
+                    context.Expire(TimeSpan.FromSeconds(policy.DurationSeconds > 0 ? policy.DurationSeconds : 30));
 
                     if (policy.VaryByQueryString?.Length > 0)
-                        ctx.SetVaryByQuery(policy.VaryByQueryString);
+                        context.SetVaryByQuery(policy.VaryByQueryString);
 
                     if (policy.VaryByHeader?.Length > 0)
-                        ctx.SetVaryByHeader(policy.VaryByHeader);
+                        context.SetVaryByHeader(policy.VaryByHeader);
 
                     if (!policy.VaryByRole && string.IsNullOrWhiteSpace(policy.Tag))
                         return;
 
-                    ctx.SetCacheKeyPrefix(httpContext =>
+                    context.SetCacheKeyPrefix(httpContext =>
                     {
-                        var prefix = new StringBuilder();
+                        var prefix = new System.Text.StringBuilder();
 
                         if (policy.VaryByRole)
                         {
-                            var role = httpContext.User.FindFirstValue(ClaimTypes.Role);
+                            var role = httpContext.User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value;
                             if (!string.IsNullOrWhiteSpace(role))
                                 prefix.Append("role:").Append(role).Append('|');
                         }
@@ -117,7 +143,7 @@ internal static class SetupCache
         return services;
     }
 
-    private static string ReplaceRoutePlaceholders(string template, RouteValueDictionary routeValues)
+    private static string ReplaceRoutePlaceholders(string template, Microsoft.AspNetCore.Routing.RouteValueDictionary routeValues)
     {
         if (string.IsNullOrEmpty(template))
             return template ?? string.Empty;
@@ -138,7 +164,7 @@ internal static class SetupCache
         app.UseResponseCompression();
 
         var outputCachingEnabled = app.Configuration.GetValue("OutputCacheSettings:Enabled", false);
-        if(outputCachingEnabled)
+        if (outputCachingEnabled)
             app.UseOutputCache();
 
         var responseCachingEnabled = app.Configuration.GetValue("ResponseCacheOptions:Enabled", false);

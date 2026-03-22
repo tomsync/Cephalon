@@ -1,0 +1,79 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.BlazorWebAssembly">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <OverrideHtmlAssetPlaceholders>true</OverrideHtmlAssetPlaceholders>
+    <ServiceWorkerAssetsManifest>service-worker-assets.js</ServiceWorkerAssetsManifest>
+    <AssemblyVersion>1.0.0.1</AssemblyVersion>
+    <FileVersion>1.0.0.1</FileVersion>
+    <Version>$(AssemblyVersion)</Version>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="10.0.5" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" Version="10.0.5" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Modules\Mod.Users\Mod.Users.csproj" />
+    <ProjectReference Include="..\Nezaapp.Shared\Nezaapp.Shared.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <UpToDateCheckBuilt Include="$(OutputPath)$(TargetName).staticwebassets.endpoints.json" />
+    <UpToDateCheckBuilt Include="$(OutputPath)$(TargetName).staticwebassets.runtime.json" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <BlazorWebAssemblyLazyLoad Include="Mod.Users.dll" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ServiceWorker Include="wwwroot\service-worker.js" PublishedContent="wwwroot\service-worker.published.js" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="wwwroot\lib\" />
+  </ItemGroup>
+
+  <Target Name="EnsureDevServerStaticWebAssetsManifest" AfterTargets="Build" DependsOnTargets="ResolveStaticWebAssetsConfiguration">
+    <ItemGroup>
+      <_DevServerStaticWebAssetsManifest Include="$(StaticWebAssetEndpointsBuildManifestPath)">
+        <TargetPath>$(TargetDir)$(TargetName).staticwebassets.endpoints.json</TargetPath>
+      </_DevServerStaticWebAssetsManifest>
+      <_DevServerStaticWebAssetsManifest Include="$(StaticWebAssetDevelopmentManifestPath)">
+        <TargetPath>$(TargetDir)$(TargetName).staticwebassets.runtime.json</TargetPath>
+      </_DevServerStaticWebAssetsManifest>
+    </ItemGroup>
+
+    <Copy SourceFiles="@(_DevServerStaticWebAssetsManifest)" DestinationFiles="@(_DevServerStaticWebAssetsManifest->'%(TargetPath)')" Condition="Exists('%(Identity)')" SkipUnchangedFiles="true" />
+
+    <ItemGroup>
+      <FileWrites Include="@(_DevServerStaticWebAssetsManifest->'%(TargetPath)')" />
+    </ItemGroup>
+  </Target>
+
+	<Target Name="ApplyCacheBustingAfterPublish" AfterTargets="CopyFilesToPublishDirectory">
+		<PropertyGroup>
+			<CurrentVersion Condition="'$(Version)' == ''">1.0.0</CurrentVersion>
+			<CurrentVersion Condition="'$(Version)' != ''">$(Version)</CurrentVersion>
+
+			<PublishedIndexHtml>$(PublishDir)wwwroot\index.html</PublishedIndexHtml>
+		</PropertyGroup>
+
+		<Message Importance="high" Text="PublishDir=$(PublishDir)" />
+		<Message Importance="high" Text="PublishedIndexHtml=$(PublishedIndexHtml)" />
+
+		<WriteLinesToFile
+		  Condition="Exists('$(PublishedIndexHtml)')"
+		  File="$(PublishedIndexHtml)"
+		  Lines="$([System.IO.File]::ReadAllText('$(PublishedIndexHtml)').Replace('{VERSION}', '$(CurrentVersion)'))"
+		  Overwrite="true"
+		  Encoding="UTF-8" />
+
+		<Message Importance="high" Text="Cache Busting Applied to published index.html : v=$(CurrentVersion)" />
+	</Target>
+
+</Project>

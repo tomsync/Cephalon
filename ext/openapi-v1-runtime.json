@@ -1,0 +1,5739 @@
+{
+  "openapi": "3.1.1",
+  "info": {
+    "title": "Neza API",
+    "description": "Minimal API with Wolverine CQRS, resilient persistence, and configurable outbox/cache providers.\n\n<code>This document is the default API documentation for version:1</code>",
+    "version": "v1"
+  },
+  "servers": [
+    {
+      "url": "https://api.lvh.me:7224/"
+    }
+  ],
+  "paths": {
+    "/api/v1/users": {
+      "post": {
+        "tags": [
+          "Users",
+          "Create user",
+          "Update user",
+          "Delete user",
+          "Manage user"
+        ],
+        "summary": "Creates a user for the requested API version.",
+        "description": "Creates a user for the requested API version.\r\n\r\n<p>✔ <em>Remarks:</em><br/> - The response body is wrapped in ResultModel&lt;UserResponse&gt; and the location header points to the newly created resource.</p>\r\n\r\n<p>✔ <em>Returns:</em><br/>The created user payload.</p>",
+        "operationId": "Users_Create_V1",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateUserRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK\r\n<p><strong>Model:</strong> <a href=\"#model/resultmodel%3Cobject%3E\">ResultModel&lt;object&gt;</a></p>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Represents the standard API response envelope returned to clients.",
+                  "title": "ResultModel<object>",
+                  "$ref": "#/components/schemas/ResultModel<object>"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Created\r\n<p><strong>Model:</strong> <a href=\"#model/resultmodel%3Cobject%3E_2\">ResultModel&lt;object&gt;_2</a></p>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Represents the standard API response envelope returned to clients.",
+                  "title": "ResultModel<object>",
+                  "$ref": "#/components/schemas/ResultModel<object>_2"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      },
+      "get": {
+        "tags": [
+          "Users",
+          "Create user",
+          "Update user",
+          "Delete user",
+          "Manage user"
+        ],
+        "summary": "Returns all users visible to the current API version.",
+        "description": "Returns all users visible to the current API version.\r\n\r\n<p>✔ <em>Returns:</em><br/>A wrapped collection of users.</p>",
+        "operationId": "Users_List_V1",
+        "responses": {
+          "200": {
+            "description": "OK\r\n<p><strong>Model:</strong> <a href=\"#model/resultmodel%3Cnull%2C+array%3E\">ResultModel&lt;Null, Array&gt;</a></p>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Represents the standard API response envelope returned to clients.",
+                  "title": "ResultModel<Null, Array>",
+                  "$ref": "#/components/schemas/ResultModel<Null, Array>"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/users/{id}": {
+      "get": {
+        "tags": [
+          "Users",
+          "Create user",
+          "Update user",
+          "Delete user",
+          "Manage user"
+        ],
+        "summary": "Returns a single user by identifier.",
+        "description": "Returns a single user by identifier.\r\n\r\n<p>✔ <em>Returns:</em><br/>The requested user when found; otherwise a not-found result.</p>",
+        "operationId": "Users_GetById_V1",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK\r\n<p><strong>Model:</strong> <a href=\"#model/resultmodel%3Cobject%3E_3\">ResultModel&lt;object&gt;_3</a></p>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Represents the standard API response envelope returned to clients.",
+                  "title": "ResultModel<object>",
+                  "$ref": "#/components/schemas/ResultModel<object>_3"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/tenants/current": {
+      "get": {
+        "tags": [
+          "Tenants"
+        ],
+        "operationId": "Tenants_GetCurrent_V1",
+        "responses": {
+          "200": {
+            "description": "OK\r\n<p><strong>Model:</strong> <a href=\"#model/resultmodel%3Cobject%3E_4\">ResultModel&lt;object&gt;_4</a></p>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Represents the standard API response envelope returned to clients.",
+                  "title": "ResultModel<object>",
+                  "$ref": "#/components/schemas/ResultModel<object>_4"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/tenants": {
+      "post": {
+        "tags": [
+          "Tenants"
+        ],
+        "operationId": "Tenants_Provision_V1",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProvisionTenantRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK\r\n<p><strong>Model:</strong> <a href=\"#model/resultmodel%3Cobject%3E_5\">ResultModel&lt;object&gt;_5</a></p>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Represents the standard API response envelope returned to clients.",
+                  "title": "ResultModel<object>",
+                  "$ref": "#/components/schemas/ResultModel<object>_5"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Created\r\n<p><strong>Model:</strong> <a href=\"#model/resultmodel%3Cobject%3E_6\">ResultModel&lt;object&gt;_6</a></p>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Represents the standard API response envelope returned to clients.",
+                  "title": "ResultModel<object>",
+                  "$ref": "#/components/schemas/ResultModel<object>_6"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/tenants/current/domains/system": {
+      "post": {
+        "tags": [
+          "Tenants"
+        ],
+        "operationId": "Tenants_AddSystemSubdomains_V1",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddTenantSystemSubdomainsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK\r\n<p><strong>Model:</strong> <a href=\"#model/resultmodel%3Cobject%3E_7\">ResultModel&lt;object&gt;_7</a></p>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Represents the standard API response envelope returned to clients.",
+                  "title": "ResultModel<object>",
+                  "$ref": "#/components/schemas/ResultModel<object>_7"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/tenants/current/domains/custom": {
+      "post": {
+        "tags": [
+          "Tenants"
+        ],
+        "operationId": "Tenants_AddCustomDomains_V1",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddTenantCustomDomainsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK\r\n<p><strong>Model:</strong> <a href=\"#model/resultmodel%3Cobject%3E_8\">ResultModel&lt;object&gt;_8</a></p>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Represents the standard API response envelope returned to clients.",
+                  "title": "ResultModel<object>",
+                  "$ref": "#/components/schemas/ResultModel<object>_8"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/tenants/current/deployment/dedicated": {
+      "post": {
+        "tags": [
+          "Tenants"
+        ],
+        "operationId": "Tenants_MoveToDedicated_V1",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MoveTenantToDedicatedRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK\r\n<p><strong>Model:</strong> <a href=\"#model/resultmodel%3Cobject%3E_9\">ResultModel&lt;object&gt;_9</a></p>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Represents the standard API response envelope returned to clients.",
+                  "title": "ResultModel<object>",
+                  "$ref": "#/components/schemas/ResultModel<object>_9"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/tenants/current/deployment/shared": {
+      "post": {
+        "tags": [
+          "Tenants"
+        ],
+        "operationId": "Tenants_MoveToShared_V1",
+        "responses": {
+          "200": {
+            "description": "OK\r\n<p><strong>Model:</strong> <a href=\"#model/resultmodel%3Cobject%3E_10\">ResultModel&lt;object&gt;_10</a></p>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Represents the standard API response envelope returned to clients.",
+                  "title": "ResultModel<object>",
+                  "$ref": "#/components/schemas/ResultModel<object>_10"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/identity/bootstrap-admin": {
+      "post": {
+        "tags": [
+          "Identity"
+        ],
+        "summary": "Bootstrap admin account for the current system.",
+        "description": "Bootstrap admin account for the current system.\r\n\r\n<p>✔ <em>Remarks:</em><br/> - Creates the first administrator user.<br/>\n - Returns an authenticated session payload.</p>\r\n\r\n<p>✔ <em>Returns:</em><br/>Created admin session.</p>",
+        "operationId": "Identity_BootstrapAdmin_V1",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BootstrapAdminRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK\r\n<p><strong>Model:</strong> <a href=\"#model/resultmodel%3Cobject%3E_11\">ResultModel&lt;object&gt;_11</a></p>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Represents the standard API response envelope returned to clients.",
+                  "title": "ResultModel<object>",
+                  "$ref": "#/components/schemas/ResultModel<object>_11"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Created\r\n<p><strong>Model:</strong> <a href=\"#model/resultmodel%3Cobject%3E_12\">ResultModel&lt;object&gt;_12</a></p>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Represents the standard API response envelope returned to clients.",
+                  "title": "ResultModel<object>",
+                  "$ref": "#/components/schemas/ResultModel<object>_12"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/identity/register": {
+      "post": {
+        "tags": [
+          "Identity"
+        ],
+        "operationId": "Identity_Register_V1",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterIdentityUserRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK\r\n<p><strong>Model:</strong> <a href=\"#model/resultmodel%3Cobject%3E_13\">ResultModel&lt;object&gt;_13</a></p>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Represents the standard API response envelope returned to clients.",
+                  "title": "ResultModel<object>",
+                  "$ref": "#/components/schemas/ResultModel<object>_13"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Created\r\n<p><strong>Model:</strong> <a href=\"#model/resultmodel%3Cobject%3E_14\">ResultModel&lt;object&gt;_14</a></p>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Represents the standard API response envelope returned to clients.",
+                  "title": "ResultModel<object>",
+                  "$ref": "#/components/schemas/ResultModel<object>_14"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/identity/login": {
+      "post": {
+        "tags": [
+          "Identity"
+        ],
+        "operationId": "Identity_Login_V1",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginIdentityRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK\r\n<p><strong>Model:</strong> <a href=\"#model/resultmodel%3Cobject%3E_15\">ResultModel&lt;object&gt;_15</a></p>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Represents the standard API response envelope returned to clients.",
+                  "title": "ResultModel<object>",
+                  "$ref": "#/components/schemas/ResultModel<object>_15"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          },
+          "423": {
+            "description": "Locked",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/identity/email/confirm": {
+      "post": {
+        "tags": [
+          "Identity"
+        ],
+        "operationId": "Identity_ConfirmEmail_V1",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmEmailRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK\r\n<p><strong>Model:</strong> <a href=\"#model/resultmodel%3Cobject%3E_16\">ResultModel&lt;object&gt;_16</a></p>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Represents the standard API response envelope returned to clients.",
+                  "title": "ResultModel<object>",
+                  "$ref": "#/components/schemas/ResultModel<object>_16"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/identity/password/forgot": {
+      "post": {
+        "tags": [
+          "Identity"
+        ],
+        "operationId": "Identity_ForgotPassword_V1",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ForgotPasswordRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK\r\n<p><strong>Model:</strong> <a href=\"#model/resultmodel%3Cobject%3E_17\">ResultModel&lt;object&gt;_17</a></p>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Represents the standard API response envelope returned to clients.",
+                  "title": "ResultModel<object>",
+                  "$ref": "#/components/schemas/ResultModel<object>_17"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/identity/password/reset": {
+      "post": {
+        "tags": [
+          "Identity"
+        ],
+        "operationId": "Identity_ResetPassword_V1",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResetPasswordRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK\r\n<p><strong>Model:</strong> <a href=\"#model/resultmodel%3Cobject%3E_18\">ResultModel&lt;object&gt;_18</a></p>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Represents the standard API response envelope returned to clients.",
+                  "title": "ResultModel<object>",
+                  "$ref": "#/components/schemas/ResultModel<object>_18"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/identity/me": {
+      "get": {
+        "tags": [
+          "Identity"
+        ],
+        "operationId": "Identity_Me_V1",
+        "responses": {
+          "200": {
+            "description": "OK\r\n<p><strong>Model:</strong> <a href=\"#model/resultmodel%3Cobject%3E_19\">ResultModel&lt;object&gt;_19</a></p>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Represents the standard API response envelope returned to clients.",
+                  "title": "ResultModel<object>",
+                  "$ref": "#/components/schemas/ResultModel<object>_19"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/identity/token/refresh": {
+      "post": {
+        "tags": [
+          "Identity"
+        ],
+        "operationId": "Identity_RefreshToken_V1",
+        "responses": {
+          "200": {
+            "description": "OK\r\n<p><strong>Model:</strong> <a href=\"#model/resultmodel%3Cobject%3E_20\">ResultModel&lt;object&gt;_20</a></p>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Represents the standard API response envelope returned to clients.",
+                  "title": "ResultModel<object>",
+                  "$ref": "#/components/schemas/ResultModel<object>_20"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/identity/email/confirmation-token": {
+      "post": {
+        "tags": [
+          "Identity"
+        ],
+        "operationId": "Identity_GenerateEmailConfirmationToken_V1",
+        "responses": {
+          "200": {
+            "description": "OK\r\n<p><strong>Model:</strong> <a href=\"#model/resultmodel%3Cobject%3E_21\">ResultModel&lt;object&gt;_21</a></p>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Represents the standard API response envelope returned to clients.",
+                  "title": "ResultModel<object>",
+                  "$ref": "#/components/schemas/ResultModel<object>_21"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/identity/password/change": {
+      "post": {
+        "tags": [
+          "Identity"
+        ],
+        "operationId": "Identity_ChangePassword_V1",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangePasswordRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK\r\n<p><strong>Model:</strong> <a href=\"#model/resultmodel%3Cobject%3E_22\">ResultModel&lt;object&gt;_22</a></p>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Represents the standard API response envelope returned to clients.",
+                  "title": "ResultModel<object>",
+                  "$ref": "#/components/schemas/ResultModel<object>_22"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/identity/password/set": {
+      "post": {
+        "tags": [
+          "Identity"
+        ],
+        "operationId": "Identity_SetPassword_V1",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetPasswordRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK\r\n<p><strong>Model:</strong> <a href=\"#model/resultmodel%3Cobject%3E_23\">ResultModel&lt;object&gt;_23</a></p>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Represents the standard API response envelope returned to clients.",
+                  "title": "ResultModel<object>",
+                  "$ref": "#/components/schemas/ResultModel<object>_23"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/identity/phone-number/change-token": {
+      "post": {
+        "tags": [
+          "Identity"
+        ],
+        "operationId": "Identity_GeneratePhoneChangeToken_V1",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GeneratePhoneNumberChangeTokenRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK\r\n<p><strong>Model:</strong> <a href=\"#model/resultmodel%3Cobject%3E_24\">ResultModel&lt;object&gt;_24</a></p>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Represents the standard API response envelope returned to clients.",
+                  "title": "ResultModel<object>",
+                  "$ref": "#/components/schemas/ResultModel<object>_24"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/identity/phone-number/confirm": {
+      "post": {
+        "tags": [
+          "Identity"
+        ],
+        "operationId": "Identity_ConfirmPhoneNumber_V1",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmPhoneNumberChangeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK\r\n<p><strong>Model:</strong> <a href=\"#model/resultmodel%3Cobject%3E_25\">ResultModel&lt;object&gt;_25</a></p>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Represents the standard API response envelope returned to clients.",
+                  "title": "ResultModel<object>",
+                  "$ref": "#/components/schemas/ResultModel<object>_25"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/identity/2fa/authenticator/setup": {
+      "post": {
+        "tags": [
+          "Identity"
+        ],
+        "operationId": "Identity_BeginAuthenticatorSetup_V1",
+        "responses": {
+          "200": {
+            "description": "OK\r\n<p><strong>Model:</strong> <a href=\"#model/resultmodel%3Cobject%3E_26\">ResultModel&lt;object&gt;_26</a></p>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Represents the standard API response envelope returned to clients.",
+                  "title": "ResultModel<object>",
+                  "$ref": "#/components/schemas/ResultModel<object>_26"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/identity/2fa/enable": {
+      "post": {
+        "tags": [
+          "Identity"
+        ],
+        "operationId": "Identity_EnableTwoFactor_V1",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EnableTwoFactorRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK\r\n<p><strong>Model:</strong> <a href=\"#model/resultmodel%3Cobject%3E_27\">ResultModel&lt;object&gt;_27</a></p>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Represents the standard API response envelope returned to clients.",
+                  "title": "ResultModel<object>",
+                  "$ref": "#/components/schemas/ResultModel<object>_27"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/identity/2fa/disable": {
+      "post": {
+        "tags": [
+          "Identity"
+        ],
+        "operationId": "Identity_DisableTwoFactor_V1",
+        "responses": {
+          "200": {
+            "description": "OK\r\n<p><strong>Model:</strong> <a href=\"#model/resultmodel%3Cobject%3E_28\">ResultModel&lt;object&gt;_28</a></p>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Represents the standard API response envelope returned to clients.",
+                  "title": "ResultModel<object>",
+                  "$ref": "#/components/schemas/ResultModel<object>_28"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/identity/2fa/recovery-codes/regenerate": {
+      "post": {
+        "tags": [
+          "Identity"
+        ],
+        "operationId": "Identity_RegenerateRecoveryCodes_V1",
+        "responses": {
+          "200": {
+            "description": "OK\r\n<p><strong>Model:</strong> <a href=\"#model/resultmodel%3Cobject%3E_29\">ResultModel&lt;object&gt;_29</a></p>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Represents the standard API response envelope returned to clients.",
+                  "title": "ResultModel<object>",
+                  "$ref": "#/components/schemas/ResultModel<object>_29"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/identity/logins": {
+      "get": {
+        "tags": [
+          "Identity"
+        ],
+        "operationId": "Identity_ListCurrentLogins_V1",
+        "responses": {
+          "200": {
+            "description": "OK\r\n<p><strong>Model:</strong> <a href=\"#model/resultmodel%3Cnull%2C+array%3E_2\">ResultModel&lt;Null, Array&gt;_2</a></p>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Represents the standard API response envelope returned to clients.",
+                  "title": "ResultModel<Null, Array>",
+                  "$ref": "#/components/schemas/ResultModel<Null, Array>_2"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/identity/logins/remove": {
+      "post": {
+        "tags": [
+          "Identity"
+        ],
+        "operationId": "Identity_RemoveCurrentLogin_V1",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RemoveCurrentLoginRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK\r\n<p><strong>Model:</strong> <a href=\"#model/resultmodel%3Cnull%2C+array%3E_3\">ResultModel&lt;Null, Array&gt;_3</a></p>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Represents the standard API response envelope returned to clients.",
+                  "title": "ResultModel<Null, Array>",
+                  "$ref": "#/components/schemas/ResultModel<Null, Array>_3"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/identity/admin/users/{user_id}": {
+      "get": {
+        "tags": [
+          "Identity"
+        ],
+        "operationId": "Identity_AdminGetUser_V1",
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK\r\n<p><strong>Model:</strong> <a href=\"#model/resultmodel%3Cobject%3E_30\">ResultModel&lt;object&gt;_30</a></p>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Represents the standard API response envelope returned to clients.",
+                  "title": "ResultModel<object>",
+                  "$ref": "#/components/schemas/ResultModel<object>_30"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/identity/admin/roles": {
+      "get": {
+        "tags": [
+          "Identity"
+        ],
+        "operationId": "Identity_AdminListRoles_V1",
+        "responses": {
+          "200": {
+            "description": "OK\r\n<p><strong>Model:</strong> <a href=\"#model/resultmodel%3Cnull%2C+array%3E_4\">ResultModel&lt;Null, Array&gt;_4</a></p>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Represents the standard API response envelope returned to clients.",
+                  "title": "ResultModel<Null, Array>",
+                  "$ref": "#/components/schemas/ResultModel<Null, Array>_4"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Identity"
+        ],
+        "operationId": "Identity_AdminCreateRole_V1",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IdentityRoleRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK\r\n<p><strong>Model:</strong> <a href=\"#model/resultmodel%3Cobject%3E_31\">ResultModel&lt;object&gt;_31</a></p>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Represents the standard API response envelope returned to clients.",
+                  "title": "ResultModel<object>",
+                  "$ref": "#/components/schemas/ResultModel<object>_31"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Created\r\n<p><strong>Model:</strong> <a href=\"#model/resultmodel%3Cobject%3E_32\">ResultModel&lt;object&gt;_32</a></p>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Represents the standard API response envelope returned to clients.",
+                  "title": "ResultModel<object>",
+                  "$ref": "#/components/schemas/ResultModel<object>_32"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/identity/admin/users/{user_id}/roles": {
+      "post": {
+        "tags": [
+          "Identity"
+        ],
+        "operationId": "Identity_AdminAssignUserRole_V1",
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IdentityRoleRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK\r\n<p><strong>Model:</strong> <a href=\"#model/resultmodel%3Cobject%3E_33\">ResultModel&lt;object&gt;_33</a></p>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Represents the standard API response envelope returned to clients.",
+                  "title": "ResultModel<object>",
+                  "$ref": "#/components/schemas/ResultModel<object>_33"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/identity/admin/users/{user_id}/roles/remove": {
+      "post": {
+        "tags": [
+          "Identity"
+        ],
+        "operationId": "Identity_AdminRemoveUserRole_V1",
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IdentityRoleRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK\r\n<p><strong>Model:</strong> <a href=\"#model/resultmodel%3Cobject%3E_34\">ResultModel&lt;object&gt;_34</a></p>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Represents the standard API response envelope returned to clients.",
+                  "title": "ResultModel<object>",
+                  "$ref": "#/components/schemas/ResultModel<object>_34"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/identity/admin/users/{user_id}/claims": {
+      "post": {
+        "tags": [
+          "Identity"
+        ],
+        "operationId": "Identity_AdminAddUserClaim_V1",
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IdentityClaimRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK\r\n<p><strong>Model:</strong> <a href=\"#model/resultmodel%3Cobject%3E_35\">ResultModel&lt;object&gt;_35</a></p>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Represents the standard API response envelope returned to clients.",
+                  "title": "ResultModel<object>",
+                  "$ref": "#/components/schemas/ResultModel<object>_35"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/identity/admin/users/{user_id}/claims/remove": {
+      "post": {
+        "tags": [
+          "Identity"
+        ],
+        "operationId": "Identity_AdminRemoveUserClaim_V1",
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IdentityClaimRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK\r\n<p><strong>Model:</strong> <a href=\"#model/resultmodel%3Cobject%3E_36\">ResultModel&lt;object&gt;_36</a></p>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Represents the standard API response envelope returned to clients.",
+                  "title": "ResultModel<object>",
+                  "$ref": "#/components/schemas/ResultModel<object>_36"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/identity/admin/roles/claims": {
+      "post": {
+        "tags": [
+          "Identity"
+        ],
+        "operationId": "Identity_AdminAddRoleClaim_V1",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IdentityRoleClaimRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK\r\n<p><strong>Model:</strong> <a href=\"#model/resultmodel%3Cobject%3E_37\">ResultModel&lt;object&gt;_37</a></p>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Represents the standard API response envelope returned to clients.",
+                  "title": "ResultModel<object>",
+                  "$ref": "#/components/schemas/ResultModel<object>_37"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/identity/admin/roles/claims/remove": {
+      "post": {
+        "tags": [
+          "Identity"
+        ],
+        "operationId": "Identity_AdminRemoveRoleClaim_V1",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IdentityRoleClaimRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK\r\n<p><strong>Model:</strong> <a href=\"#model/resultmodel%3Cobject%3E_38\">ResultModel&lt;object&gt;_38</a></p>",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "Represents the standard API response envelope returned to clients.",
+                  "title": "ResultModel<object>",
+                  "$ref": "#/components/schemas/ResultModel<object>_38"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultModelOfObject"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AddTenantCustomDomainsRequest": {
+        "required": [
+          "hosts"
+        ],
+        "type": "object",
+        "properties": {
+          "hosts": {
+            "type": "array"
+          }
+        }
+      },
+      "AddTenantSystemSubdomainsRequest": {
+        "required": [
+          "subdomains"
+        ],
+        "type": "object",
+        "properties": {
+          "subdomains": {
+            "type": "array"
+          }
+        }
+      },
+      "BootstrapAdminRequest": {
+        "required": [
+          "email",
+          "user_name",
+          "display_name",
+          "password",
+          "phone_number",
+          "bio"
+        ],
+        "type": "object",
+        "properties": {
+          "email": { },
+          "user_name": { },
+          "display_name": { },
+          "password": { },
+          "phone_number": { },
+          "bio": { }
+        }
+      },
+      "ChangePasswordRequest": {
+        "required": [
+          "current_password",
+          "new_password"
+        ],
+        "type": "object",
+        "properties": {
+          "current_password": { },
+          "new_password": { }
+        }
+      },
+      "ConfirmEmailRequest": {
+        "required": [
+          "user_id",
+          "token"
+        ],
+        "type": "object",
+        "properties": {
+          "user_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "token": { }
+        }
+      },
+      "ConfirmPhoneNumberChangeRequest": {
+        "required": [
+          "new_phone_number",
+          "token"
+        ],
+        "type": "object",
+        "properties": {
+          "new_phone_number": { },
+          "token": { }
+        }
+      },
+      "CreateUserRequest": {
+        "required": [
+          "email",
+          "display_name",
+          "bio"
+        ],
+        "type": "object",
+        "properties": {
+          "email": { },
+          "display_name": { },
+          "bio": { }
+        }
+      },
+      "DatabaseProviderKind": {
+        "type": "integer"
+      },
+      "EnableTwoFactorRequest": {
+        "required": [
+          "verification_code"
+        ],
+        "type": "object",
+        "properties": {
+          "verification_code": { }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "key": { },
+          "message": { },
+          "severity": {
+            "$ref": "#/components/schemas/Severity"
+          }
+        }
+      },
+      "ForgotPasswordRequest": {
+        "required": [
+          "email"
+        ],
+        "type": "object",
+        "properties": {
+          "email": { }
+        }
+      },
+      "GeneratePhoneNumberChangeTokenRequest": {
+        "required": [
+          "new_phone_number"
+        ],
+        "type": "object",
+        "properties": {
+          "new_phone_number": { }
+        }
+      },
+      "IdentityAuthenticatorSetupResponse": {
+        "required": [
+          "shared_key",
+          "authenticator_uri"
+        ],
+        "type": "object",
+        "properties": {
+          "shared_key": { },
+          "authenticator_uri": { }
+        }
+      },
+      "IdentityClaimRequest": {
+        "required": [
+          "claim_type",
+          "claim_value"
+        ],
+        "type": "object",
+        "properties": {
+          "claim_type": { },
+          "claim_value": { }
+        }
+      },
+      "IdentityClaimResponse": {
+        "required": [
+          "claim_type",
+          "claim_value"
+        ],
+        "type": "object",
+        "properties": {
+          "claim_type": { },
+          "claim_value": { }
+        }
+      },
+      "IdentityExternalLoginResponse": {
+        "required": [
+          "login_provider",
+          "provider_key",
+          "provider_display_name"
+        ],
+        "type": "object",
+        "properties": {
+          "login_provider": { },
+          "provider_key": { },
+          "provider_display_name": { }
+        }
+      },
+      "IdentityRecoveryCodesResponse": {
+        "required": [
+          "recovery_codes"
+        ],
+        "type": "object",
+        "properties": {
+          "recovery_codes": {
+            "type": "array"
+          }
+        }
+      },
+      "IdentityRoleClaimRequest": {
+        "required": [
+          "role_name",
+          "claim_type",
+          "claim_value"
+        ],
+        "type": "object",
+        "properties": {
+          "role_name": { },
+          "claim_type": { },
+          "claim_value": { }
+        }
+      },
+      "IdentityRoleRequest": {
+        "required": [
+          "role_name"
+        ],
+        "type": "object",
+        "properties": {
+          "role_name": { }
+        }
+      },
+      "IdentityRoleResponse": {
+        "required": [
+          "id",
+          "name",
+          "claims"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": { },
+          "claims": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IdentityClaimResponse"
+            }
+          }
+        }
+      },
+      "IdentitySessionResponse": {
+        "required": [
+          "user",
+          "access_token",
+          "token_type",
+          "expires_at",
+          "requires_two_factor"
+        ],
+        "type": "object",
+        "properties": {
+          "user": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/IdentityUserResponse"
+              }
+            ]
+          },
+          "access_token": { },
+          "token_type": { },
+          "expires_at": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "requires_two_factor": {
+            "type": "boolean"
+          }
+        }
+      },
+      "IdentityStatusResponse": {
+        "required": [
+          "message"
+        ],
+        "type": "object",
+        "properties": {
+          "message": { }
+        }
+      },
+      "IdentityTokenValueResponse": {
+        "required": [
+          "purpose",
+          "user_id",
+          "token"
+        ],
+        "type": "object",
+        "properties": {
+          "purpose": { },
+          "user_id": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "token": { }
+        }
+      },
+      "IdentityUserResponse": {
+        "required": [
+          "id",
+          "user_name",
+          "email",
+          "email_confirmed",
+          "phone_number",
+          "phone_number_confirmed",
+          "two_factor_enabled",
+          "lockout_enabled",
+          "lockout_end",
+          "access_failed_count",
+          "display_name",
+          "bio",
+          "roles",
+          "claims",
+          "created_at"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "user_name": { },
+          "email": { },
+          "email_confirmed": {
+            "type": "boolean"
+          },
+          "phone_number": { },
+          "phone_number_confirmed": {
+            "type": "boolean"
+          },
+          "two_factor_enabled": {
+            "type": "boolean"
+          },
+          "lockout_enabled": {
+            "type": "boolean"
+          },
+          "lockout_end": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "access_failed_count": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "display_name": { },
+          "bio": { },
+          "roles": {
+            "type": "array"
+          },
+          "claims": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IdentityClaimResponse"
+            }
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "LoginIdentityRequest": {
+        "required": [
+          "user_name_or_email",
+          "password",
+          "two_factor_code",
+          "recovery_code"
+        ],
+        "type": "object",
+        "properties": {
+          "user_name_or_email": { },
+          "password": { },
+          "two_factor_code": { },
+          "recovery_code": { }
+        }
+      },
+      "MoveTenantToDedicatedRequest": {
+        "required": [
+          "database_routes"
+        ],
+        "type": "object",
+        "properties": {
+          "database_routes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TenantDatabaseRouteRequest"
+            }
+          }
+        }
+      },
+      "ProvisionTenantRequest": {
+        "required": [
+          "name",
+          "slug",
+          "owner_user_id",
+          "tier",
+          "deployment_mode",
+          "subdomains",
+          "custom_domains",
+          "database_routes"
+        ],
+        "type": "object",
+        "properties": {
+          "name": { },
+          "slug": { },
+          "owner_user_id": { },
+          "tier": { },
+          "deployment_mode": {
+            "$ref": "#/components/schemas/TenantDeploymentMode"
+          },
+          "subdomains": {
+            "type": "array"
+          },
+          "custom_domains": {
+            "type": "array"
+          },
+          "database_routes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TenantDatabaseRouteRequest"
+            }
+          }
+        }
+      },
+      "RegisterIdentityUserRequest": {
+        "required": [
+          "email",
+          "user_name",
+          "display_name",
+          "password",
+          "phone_number",
+          "bio"
+        ],
+        "type": "object",
+        "properties": {
+          "email": { },
+          "user_name": { },
+          "display_name": { },
+          "password": { },
+          "phone_number": { },
+          "bio": { }
+        }
+      },
+      "RemoveCurrentLoginRequest": {
+        "required": [
+          "login_provider",
+          "provider_key"
+        ],
+        "type": "object",
+        "properties": {
+          "login_provider": { },
+          "provider_key": { }
+        }
+      },
+      "ResetPasswordRequest": {
+        "required": [
+          "email",
+          "token",
+          "new_password"
+        ],
+        "type": "object",
+        "properties": {
+          "email": { },
+          "token": { },
+          "new_password": { }
+        }
+      },
+      "ResultModel<Null, Array>": {
+        "title": "ResultModel<Null, Array>",
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/UserResponse"
+            },
+            "description": "Gets or sets the payload returned to the client."
+          },
+          "status_code": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Gets or sets the HTTP status code represented by this response payload.",
+            "format": "int32"
+          },
+          "message": {
+            "maxLength": 1000,
+            "minLength": 0,
+            "description": "Gets or sets the user-facing message for the current response."
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 0,
+            "description": "Gets or sets the short title describing the current response outcome."
+          },
+          "trace_id": {
+            "maxLength": 100,
+            "minLength": 0,
+            "description": "Gets or sets the trace identifier used to correlate the response with logs and telemetry."
+          }
+        },
+        "description": "Represents the standard API response envelope returned to clients."
+      },
+      "ResultModel<Null, Array>_2": {
+        "title": "ResultModel<Null, Array>",
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/IdentityExternalLoginResponse"
+            },
+            "description": "Gets or sets the payload returned to the client."
+          },
+          "status_code": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Gets or sets the HTTP status code represented by this response payload.",
+            "format": "int32"
+          },
+          "message": {
+            "maxLength": 1000,
+            "minLength": 0,
+            "description": "Gets or sets the user-facing message for the current response."
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 0,
+            "description": "Gets or sets the short title describing the current response outcome."
+          },
+          "trace_id": {
+            "maxLength": 100,
+            "minLength": 0,
+            "description": "Gets or sets the trace identifier used to correlate the response with logs and telemetry."
+          }
+        },
+        "description": "Represents the standard API response envelope returned to clients."
+      },
+      "ResultModel<Null, Array>_3": {
+        "title": "ResultModel<Null, Array>",
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/IdentityExternalLoginResponse"
+            },
+            "description": "Gets or sets the payload returned to the client."
+          },
+          "status_code": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Gets or sets the HTTP status code represented by this response payload.",
+            "format": "int32"
+          },
+          "message": {
+            "maxLength": 1000,
+            "minLength": 0,
+            "description": "Gets or sets the user-facing message for the current response."
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 0,
+            "description": "Gets or sets the short title describing the current response outcome."
+          },
+          "trace_id": {
+            "maxLength": 100,
+            "minLength": 0,
+            "description": "Gets or sets the trace identifier used to correlate the response with logs and telemetry."
+          }
+        },
+        "description": "Represents the standard API response envelope returned to clients."
+      },
+      "ResultModel<Null, Array>_4": {
+        "title": "ResultModel<Null, Array>",
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/IdentityRoleResponse"
+            },
+            "description": "Gets or sets the payload returned to the client."
+          },
+          "status_code": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Gets or sets the HTTP status code represented by this response payload.",
+            "format": "int32"
+          },
+          "message": {
+            "maxLength": 1000,
+            "minLength": 0,
+            "description": "Gets or sets the user-facing message for the current response."
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 0,
+            "description": "Gets or sets the short title describing the current response outcome."
+          },
+          "trace_id": {
+            "maxLength": 100,
+            "minLength": 0,
+            "description": "Gets or sets the trace identifier used to correlate the response with logs and telemetry."
+          }
+        },
+        "description": "Represents the standard API response envelope returned to clients."
+      },
+      "ResultModel<object>": {
+        "title": "ResultModel<object>",
+        "type": "object",
+        "properties": {
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Gets or sets the payload returned to the client.",
+                "$ref": "#/components/schemas/UserResponse"
+              }
+            ]
+          },
+          "status_code": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Gets or sets the HTTP status code represented by this response payload.",
+            "format": "int32"
+          },
+          "message": {
+            "maxLength": 1000,
+            "minLength": 0,
+            "description": "Gets or sets the user-facing message for the current response."
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 0,
+            "description": "Gets or sets the short title describing the current response outcome."
+          },
+          "trace_id": {
+            "maxLength": 100,
+            "minLength": 0,
+            "description": "Gets or sets the trace identifier used to correlate the response with logs and telemetry."
+          }
+        },
+        "description": "Represents the standard API response envelope returned to clients."
+      },
+      "ResultModel<object>_10": {
+        "title": "ResultModel<object>",
+        "type": "object",
+        "properties": {
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Gets or sets the payload returned to the client.",
+                "$ref": "#/components/schemas/TenantResponse"
+              }
+            ]
+          },
+          "status_code": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Gets or sets the HTTP status code represented by this response payload.",
+            "format": "int32"
+          },
+          "message": {
+            "maxLength": 1000,
+            "minLength": 0,
+            "description": "Gets or sets the user-facing message for the current response."
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 0,
+            "description": "Gets or sets the short title describing the current response outcome."
+          },
+          "trace_id": {
+            "maxLength": 100,
+            "minLength": 0,
+            "description": "Gets or sets the trace identifier used to correlate the response with logs and telemetry."
+          }
+        },
+        "description": "Represents the standard API response envelope returned to clients."
+      },
+      "ResultModel<object>_11": {
+        "title": "ResultModel<object>",
+        "type": "object",
+        "properties": {
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Gets or sets the payload returned to the client.",
+                "$ref": "#/components/schemas/IdentitySessionResponse"
+              }
+            ]
+          },
+          "status_code": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Gets or sets the HTTP status code represented by this response payload.",
+            "format": "int32"
+          },
+          "message": {
+            "maxLength": 1000,
+            "minLength": 0,
+            "description": "Gets or sets the user-facing message for the current response."
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 0,
+            "description": "Gets or sets the short title describing the current response outcome."
+          },
+          "trace_id": {
+            "maxLength": 100,
+            "minLength": 0,
+            "description": "Gets or sets the trace identifier used to correlate the response with logs and telemetry."
+          }
+        },
+        "description": "Represents the standard API response envelope returned to clients."
+      },
+      "ResultModel<object>_12": {
+        "title": "ResultModel<object>",
+        "type": "object",
+        "properties": {
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Gets or sets the payload returned to the client.",
+                "$ref": "#/components/schemas/IdentitySessionResponse"
+              }
+            ]
+          },
+          "status_code": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Gets or sets the HTTP status code represented by this response payload.",
+            "format": "int32"
+          },
+          "message": {
+            "maxLength": 1000,
+            "minLength": 0,
+            "description": "Gets or sets the user-facing message for the current response."
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 0,
+            "description": "Gets or sets the short title describing the current response outcome."
+          },
+          "trace_id": {
+            "maxLength": 100,
+            "minLength": 0,
+            "description": "Gets or sets the trace identifier used to correlate the response with logs and telemetry."
+          }
+        },
+        "description": "Represents the standard API response envelope returned to clients."
+      },
+      "ResultModel<object>_13": {
+        "title": "ResultModel<object>",
+        "type": "object",
+        "properties": {
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Gets or sets the payload returned to the client.",
+                "$ref": "#/components/schemas/IdentitySessionResponse"
+              }
+            ]
+          },
+          "status_code": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Gets or sets the HTTP status code represented by this response payload.",
+            "format": "int32"
+          },
+          "message": {
+            "maxLength": 1000,
+            "minLength": 0,
+            "description": "Gets or sets the user-facing message for the current response."
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 0,
+            "description": "Gets or sets the short title describing the current response outcome."
+          },
+          "trace_id": {
+            "maxLength": 100,
+            "minLength": 0,
+            "description": "Gets or sets the trace identifier used to correlate the response with logs and telemetry."
+          }
+        },
+        "description": "Represents the standard API response envelope returned to clients."
+      },
+      "ResultModel<object>_14": {
+        "title": "ResultModel<object>",
+        "type": "object",
+        "properties": {
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Gets or sets the payload returned to the client.",
+                "$ref": "#/components/schemas/IdentitySessionResponse"
+              }
+            ]
+          },
+          "status_code": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Gets or sets the HTTP status code represented by this response payload.",
+            "format": "int32"
+          },
+          "message": {
+            "maxLength": 1000,
+            "minLength": 0,
+            "description": "Gets or sets the user-facing message for the current response."
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 0,
+            "description": "Gets or sets the short title describing the current response outcome."
+          },
+          "trace_id": {
+            "maxLength": 100,
+            "minLength": 0,
+            "description": "Gets or sets the trace identifier used to correlate the response with logs and telemetry."
+          }
+        },
+        "description": "Represents the standard API response envelope returned to clients."
+      },
+      "ResultModel<object>_15": {
+        "title": "ResultModel<object>",
+        "type": "object",
+        "properties": {
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Gets or sets the payload returned to the client.",
+                "$ref": "#/components/schemas/IdentitySessionResponse"
+              }
+            ]
+          },
+          "status_code": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Gets or sets the HTTP status code represented by this response payload.",
+            "format": "int32"
+          },
+          "message": {
+            "maxLength": 1000,
+            "minLength": 0,
+            "description": "Gets or sets the user-facing message for the current response."
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 0,
+            "description": "Gets or sets the short title describing the current response outcome."
+          },
+          "trace_id": {
+            "maxLength": 100,
+            "minLength": 0,
+            "description": "Gets or sets the trace identifier used to correlate the response with logs and telemetry."
+          }
+        },
+        "description": "Represents the standard API response envelope returned to clients."
+      },
+      "ResultModel<object>_16": {
+        "title": "ResultModel<object>",
+        "type": "object",
+        "properties": {
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Gets or sets the payload returned to the client.",
+                "$ref": "#/components/schemas/IdentityUserResponse"
+              }
+            ]
+          },
+          "status_code": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Gets or sets the HTTP status code represented by this response payload.",
+            "format": "int32"
+          },
+          "message": {
+            "maxLength": 1000,
+            "minLength": 0,
+            "description": "Gets or sets the user-facing message for the current response."
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 0,
+            "description": "Gets or sets the short title describing the current response outcome."
+          },
+          "trace_id": {
+            "maxLength": 100,
+            "minLength": 0,
+            "description": "Gets or sets the trace identifier used to correlate the response with logs and telemetry."
+          }
+        },
+        "description": "Represents the standard API response envelope returned to clients."
+      },
+      "ResultModel<object>_17": {
+        "title": "ResultModel<object>",
+        "type": "object",
+        "properties": {
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Gets or sets the payload returned to the client.",
+                "$ref": "#/components/schemas/IdentityTokenValueResponse"
+              }
+            ]
+          },
+          "status_code": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Gets or sets the HTTP status code represented by this response payload.",
+            "format": "int32"
+          },
+          "message": {
+            "maxLength": 1000,
+            "minLength": 0,
+            "description": "Gets or sets the user-facing message for the current response."
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 0,
+            "description": "Gets or sets the short title describing the current response outcome."
+          },
+          "trace_id": {
+            "maxLength": 100,
+            "minLength": 0,
+            "description": "Gets or sets the trace identifier used to correlate the response with logs and telemetry."
+          }
+        },
+        "description": "Represents the standard API response envelope returned to clients."
+      },
+      "ResultModel<object>_18": {
+        "title": "ResultModel<object>",
+        "type": "object",
+        "properties": {
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Gets or sets the payload returned to the client.",
+                "$ref": "#/components/schemas/IdentityStatusResponse"
+              }
+            ]
+          },
+          "status_code": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Gets or sets the HTTP status code represented by this response payload.",
+            "format": "int32"
+          },
+          "message": {
+            "maxLength": 1000,
+            "minLength": 0,
+            "description": "Gets or sets the user-facing message for the current response."
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 0,
+            "description": "Gets or sets the short title describing the current response outcome."
+          },
+          "trace_id": {
+            "maxLength": 100,
+            "minLength": 0,
+            "description": "Gets or sets the trace identifier used to correlate the response with logs and telemetry."
+          }
+        },
+        "description": "Represents the standard API response envelope returned to clients."
+      },
+      "ResultModel<object>_19": {
+        "title": "ResultModel<object>",
+        "type": "object",
+        "properties": {
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Gets or sets the payload returned to the client.",
+                "$ref": "#/components/schemas/IdentityUserResponse"
+              }
+            ]
+          },
+          "status_code": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Gets or sets the HTTP status code represented by this response payload.",
+            "format": "int32"
+          },
+          "message": {
+            "maxLength": 1000,
+            "minLength": 0,
+            "description": "Gets or sets the user-facing message for the current response."
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 0,
+            "description": "Gets or sets the short title describing the current response outcome."
+          },
+          "trace_id": {
+            "maxLength": 100,
+            "minLength": 0,
+            "description": "Gets or sets the trace identifier used to correlate the response with logs and telemetry."
+          }
+        },
+        "description": "Represents the standard API response envelope returned to clients."
+      },
+      "ResultModel<object>_2": {
+        "title": "ResultModel<object>",
+        "type": "object",
+        "properties": {
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Gets or sets the payload returned to the client.",
+                "$ref": "#/components/schemas/UserResponse"
+              }
+            ]
+          },
+          "status_code": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Gets or sets the HTTP status code represented by this response payload.",
+            "format": "int32"
+          },
+          "message": {
+            "maxLength": 1000,
+            "minLength": 0,
+            "description": "Gets or sets the user-facing message for the current response."
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 0,
+            "description": "Gets or sets the short title describing the current response outcome."
+          },
+          "trace_id": {
+            "maxLength": 100,
+            "minLength": 0,
+            "description": "Gets or sets the trace identifier used to correlate the response with logs and telemetry."
+          }
+        },
+        "description": "Represents the standard API response envelope returned to clients."
+      },
+      "ResultModel<object>_20": {
+        "title": "ResultModel<object>",
+        "type": "object",
+        "properties": {
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Gets or sets the payload returned to the client.",
+                "$ref": "#/components/schemas/IdentitySessionResponse"
+              }
+            ]
+          },
+          "status_code": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Gets or sets the HTTP status code represented by this response payload.",
+            "format": "int32"
+          },
+          "message": {
+            "maxLength": 1000,
+            "minLength": 0,
+            "description": "Gets or sets the user-facing message for the current response."
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 0,
+            "description": "Gets or sets the short title describing the current response outcome."
+          },
+          "trace_id": {
+            "maxLength": 100,
+            "minLength": 0,
+            "description": "Gets or sets the trace identifier used to correlate the response with logs and telemetry."
+          }
+        },
+        "description": "Represents the standard API response envelope returned to clients."
+      },
+      "ResultModel<object>_21": {
+        "title": "ResultModel<object>",
+        "type": "object",
+        "properties": {
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Gets or sets the payload returned to the client.",
+                "$ref": "#/components/schemas/IdentityTokenValueResponse"
+              }
+            ]
+          },
+          "status_code": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Gets or sets the HTTP status code represented by this response payload.",
+            "format": "int32"
+          },
+          "message": {
+            "maxLength": 1000,
+            "minLength": 0,
+            "description": "Gets or sets the user-facing message for the current response."
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 0,
+            "description": "Gets or sets the short title describing the current response outcome."
+          },
+          "trace_id": {
+            "maxLength": 100,
+            "minLength": 0,
+            "description": "Gets or sets the trace identifier used to correlate the response with logs and telemetry."
+          }
+        },
+        "description": "Represents the standard API response envelope returned to clients."
+      },
+      "ResultModel<object>_22": {
+        "title": "ResultModel<object>",
+        "type": "object",
+        "properties": {
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Gets or sets the payload returned to the client.",
+                "$ref": "#/components/schemas/IdentityStatusResponse"
+              }
+            ]
+          },
+          "status_code": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Gets or sets the HTTP status code represented by this response payload.",
+            "format": "int32"
+          },
+          "message": {
+            "maxLength": 1000,
+            "minLength": 0,
+            "description": "Gets or sets the user-facing message for the current response."
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 0,
+            "description": "Gets or sets the short title describing the current response outcome."
+          },
+          "trace_id": {
+            "maxLength": 100,
+            "minLength": 0,
+            "description": "Gets or sets the trace identifier used to correlate the response with logs and telemetry."
+          }
+        },
+        "description": "Represents the standard API response envelope returned to clients."
+      },
+      "ResultModel<object>_23": {
+        "title": "ResultModel<object>",
+        "type": "object",
+        "properties": {
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Gets or sets the payload returned to the client.",
+                "$ref": "#/components/schemas/IdentityStatusResponse"
+              }
+            ]
+          },
+          "status_code": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Gets or sets the HTTP status code represented by this response payload.",
+            "format": "int32"
+          },
+          "message": {
+            "maxLength": 1000,
+            "minLength": 0,
+            "description": "Gets or sets the user-facing message for the current response."
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 0,
+            "description": "Gets or sets the short title describing the current response outcome."
+          },
+          "trace_id": {
+            "maxLength": 100,
+            "minLength": 0,
+            "description": "Gets or sets the trace identifier used to correlate the response with logs and telemetry."
+          }
+        },
+        "description": "Represents the standard API response envelope returned to clients."
+      },
+      "ResultModel<object>_24": {
+        "title": "ResultModel<object>",
+        "type": "object",
+        "properties": {
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Gets or sets the payload returned to the client.",
+                "$ref": "#/components/schemas/IdentityTokenValueResponse"
+              }
+            ]
+          },
+          "status_code": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Gets or sets the HTTP status code represented by this response payload.",
+            "format": "int32"
+          },
+          "message": {
+            "maxLength": 1000,
+            "minLength": 0,
+            "description": "Gets or sets the user-facing message for the current response."
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 0,
+            "description": "Gets or sets the short title describing the current response outcome."
+          },
+          "trace_id": {
+            "maxLength": 100,
+            "minLength": 0,
+            "description": "Gets or sets the trace identifier used to correlate the response with logs and telemetry."
+          }
+        },
+        "description": "Represents the standard API response envelope returned to clients."
+      },
+      "ResultModel<object>_25": {
+        "title": "ResultModel<object>",
+        "type": "object",
+        "properties": {
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Gets or sets the payload returned to the client.",
+                "$ref": "#/components/schemas/IdentityUserResponse"
+              }
+            ]
+          },
+          "status_code": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Gets or sets the HTTP status code represented by this response payload.",
+            "format": "int32"
+          },
+          "message": {
+            "maxLength": 1000,
+            "minLength": 0,
+            "description": "Gets or sets the user-facing message for the current response."
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 0,
+            "description": "Gets or sets the short title describing the current response outcome."
+          },
+          "trace_id": {
+            "maxLength": 100,
+            "minLength": 0,
+            "description": "Gets or sets the trace identifier used to correlate the response with logs and telemetry."
+          }
+        },
+        "description": "Represents the standard API response envelope returned to clients."
+      },
+      "ResultModel<object>_26": {
+        "title": "ResultModel<object>",
+        "type": "object",
+        "properties": {
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Gets or sets the payload returned to the client.",
+                "$ref": "#/components/schemas/IdentityAuthenticatorSetupResponse"
+              }
+            ]
+          },
+          "status_code": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Gets or sets the HTTP status code represented by this response payload.",
+            "format": "int32"
+          },
+          "message": {
+            "maxLength": 1000,
+            "minLength": 0,
+            "description": "Gets or sets the user-facing message for the current response."
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 0,
+            "description": "Gets or sets the short title describing the current response outcome."
+          },
+          "trace_id": {
+            "maxLength": 100,
+            "minLength": 0,
+            "description": "Gets or sets the trace identifier used to correlate the response with logs and telemetry."
+          }
+        },
+        "description": "Represents the standard API response envelope returned to clients."
+      },
+      "ResultModel<object>_27": {
+        "title": "ResultModel<object>",
+        "type": "object",
+        "properties": {
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Gets or sets the payload returned to the client.",
+                "$ref": "#/components/schemas/IdentityRecoveryCodesResponse"
+              }
+            ]
+          },
+          "status_code": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Gets or sets the HTTP status code represented by this response payload.",
+            "format": "int32"
+          },
+          "message": {
+            "maxLength": 1000,
+            "minLength": 0,
+            "description": "Gets or sets the user-facing message for the current response."
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 0,
+            "description": "Gets or sets the short title describing the current response outcome."
+          },
+          "trace_id": {
+            "maxLength": 100,
+            "minLength": 0,
+            "description": "Gets or sets the trace identifier used to correlate the response with logs and telemetry."
+          }
+        },
+        "description": "Represents the standard API response envelope returned to clients."
+      },
+      "ResultModel<object>_28": {
+        "title": "ResultModel<object>",
+        "type": "object",
+        "properties": {
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Gets or sets the payload returned to the client.",
+                "$ref": "#/components/schemas/IdentityStatusResponse"
+              }
+            ]
+          },
+          "status_code": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Gets or sets the HTTP status code represented by this response payload.",
+            "format": "int32"
+          },
+          "message": {
+            "maxLength": 1000,
+            "minLength": 0,
+            "description": "Gets or sets the user-facing message for the current response."
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 0,
+            "description": "Gets or sets the short title describing the current response outcome."
+          },
+          "trace_id": {
+            "maxLength": 100,
+            "minLength": 0,
+            "description": "Gets or sets the trace identifier used to correlate the response with logs and telemetry."
+          }
+        },
+        "description": "Represents the standard API response envelope returned to clients."
+      },
+      "ResultModel<object>_29": {
+        "title": "ResultModel<object>",
+        "type": "object",
+        "properties": {
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Gets or sets the payload returned to the client.",
+                "$ref": "#/components/schemas/IdentityRecoveryCodesResponse"
+              }
+            ]
+          },
+          "status_code": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Gets or sets the HTTP status code represented by this response payload.",
+            "format": "int32"
+          },
+          "message": {
+            "maxLength": 1000,
+            "minLength": 0,
+            "description": "Gets or sets the user-facing message for the current response."
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 0,
+            "description": "Gets or sets the short title describing the current response outcome."
+          },
+          "trace_id": {
+            "maxLength": 100,
+            "minLength": 0,
+            "description": "Gets or sets the trace identifier used to correlate the response with logs and telemetry."
+          }
+        },
+        "description": "Represents the standard API response envelope returned to clients."
+      },
+      "ResultModel<object>_3": {
+        "title": "ResultModel<object>",
+        "type": "object",
+        "properties": {
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Gets or sets the payload returned to the client.",
+                "$ref": "#/components/schemas/UserResponse"
+              }
+            ]
+          },
+          "status_code": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Gets or sets the HTTP status code represented by this response payload.",
+            "format": "int32"
+          },
+          "message": {
+            "maxLength": 1000,
+            "minLength": 0,
+            "description": "Gets or sets the user-facing message for the current response."
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 0,
+            "description": "Gets or sets the short title describing the current response outcome."
+          },
+          "trace_id": {
+            "maxLength": 100,
+            "minLength": 0,
+            "description": "Gets or sets the trace identifier used to correlate the response with logs and telemetry."
+          }
+        },
+        "description": "Represents the standard API response envelope returned to clients."
+      },
+      "ResultModel<object>_30": {
+        "title": "ResultModel<object>",
+        "type": "object",
+        "properties": {
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Gets or sets the payload returned to the client.",
+                "$ref": "#/components/schemas/IdentityUserResponse"
+              }
+            ]
+          },
+          "status_code": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Gets or sets the HTTP status code represented by this response payload.",
+            "format": "int32"
+          },
+          "message": {
+            "maxLength": 1000,
+            "minLength": 0,
+            "description": "Gets or sets the user-facing message for the current response."
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 0,
+            "description": "Gets or sets the short title describing the current response outcome."
+          },
+          "trace_id": {
+            "maxLength": 100,
+            "minLength": 0,
+            "description": "Gets or sets the trace identifier used to correlate the response with logs and telemetry."
+          }
+        },
+        "description": "Represents the standard API response envelope returned to clients."
+      },
+      "ResultModel<object>_31": {
+        "title": "ResultModel<object>",
+        "type": "object",
+        "properties": {
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Gets or sets the payload returned to the client.",
+                "$ref": "#/components/schemas/IdentityRoleResponse"
+              }
+            ]
+          },
+          "status_code": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Gets or sets the HTTP status code represented by this response payload.",
+            "format": "int32"
+          },
+          "message": {
+            "maxLength": 1000,
+            "minLength": 0,
+            "description": "Gets or sets the user-facing message for the current response."
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 0,
+            "description": "Gets or sets the short title describing the current response outcome."
+          },
+          "trace_id": {
+            "maxLength": 100,
+            "minLength": 0,
+            "description": "Gets or sets the trace identifier used to correlate the response with logs and telemetry."
+          }
+        },
+        "description": "Represents the standard API response envelope returned to clients."
+      },
+      "ResultModel<object>_32": {
+        "title": "ResultModel<object>",
+        "type": "object",
+        "properties": {
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Gets or sets the payload returned to the client.",
+                "$ref": "#/components/schemas/IdentityRoleResponse"
+              }
+            ]
+          },
+          "status_code": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Gets or sets the HTTP status code represented by this response payload.",
+            "format": "int32"
+          },
+          "message": {
+            "maxLength": 1000,
+            "minLength": 0,
+            "description": "Gets or sets the user-facing message for the current response."
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 0,
+            "description": "Gets or sets the short title describing the current response outcome."
+          },
+          "trace_id": {
+            "maxLength": 100,
+            "minLength": 0,
+            "description": "Gets or sets the trace identifier used to correlate the response with logs and telemetry."
+          }
+        },
+        "description": "Represents the standard API response envelope returned to clients."
+      },
+      "ResultModel<object>_33": {
+        "title": "ResultModel<object>",
+        "type": "object",
+        "properties": {
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Gets or sets the payload returned to the client.",
+                "$ref": "#/components/schemas/IdentityUserResponse"
+              }
+            ]
+          },
+          "status_code": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Gets or sets the HTTP status code represented by this response payload.",
+            "format": "int32"
+          },
+          "message": {
+            "maxLength": 1000,
+            "minLength": 0,
+            "description": "Gets or sets the user-facing message for the current response."
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 0,
+            "description": "Gets or sets the short title describing the current response outcome."
+          },
+          "trace_id": {
+            "maxLength": 100,
+            "minLength": 0,
+            "description": "Gets or sets the trace identifier used to correlate the response with logs and telemetry."
+          }
+        },
+        "description": "Represents the standard API response envelope returned to clients."
+      },
+      "ResultModel<object>_34": {
+        "title": "ResultModel<object>",
+        "type": "object",
+        "properties": {
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Gets or sets the payload returned to the client.",
+                "$ref": "#/components/schemas/IdentityUserResponse"
+              }
+            ]
+          },
+          "status_code": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Gets or sets the HTTP status code represented by this response payload.",
+            "format": "int32"
+          },
+          "message": {
+            "maxLength": 1000,
+            "minLength": 0,
+            "description": "Gets or sets the user-facing message for the current response."
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 0,
+            "description": "Gets or sets the short title describing the current response outcome."
+          },
+          "trace_id": {
+            "maxLength": 100,
+            "minLength": 0,
+            "description": "Gets or sets the trace identifier used to correlate the response with logs and telemetry."
+          }
+        },
+        "description": "Represents the standard API response envelope returned to clients."
+      },
+      "ResultModel<object>_35": {
+        "title": "ResultModel<object>",
+        "type": "object",
+        "properties": {
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Gets or sets the payload returned to the client.",
+                "$ref": "#/components/schemas/IdentityUserResponse"
+              }
+            ]
+          },
+          "status_code": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Gets or sets the HTTP status code represented by this response payload.",
+            "format": "int32"
+          },
+          "message": {
+            "maxLength": 1000,
+            "minLength": 0,
+            "description": "Gets or sets the user-facing message for the current response."
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 0,
+            "description": "Gets or sets the short title describing the current response outcome."
+          },
+          "trace_id": {
+            "maxLength": 100,
+            "minLength": 0,
+            "description": "Gets or sets the trace identifier used to correlate the response with logs and telemetry."
+          }
+        },
+        "description": "Represents the standard API response envelope returned to clients."
+      },
+      "ResultModel<object>_36": {
+        "title": "ResultModel<object>",
+        "type": "object",
+        "properties": {
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Gets or sets the payload returned to the client.",
+                "$ref": "#/components/schemas/IdentityUserResponse"
+              }
+            ]
+          },
+          "status_code": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Gets or sets the HTTP status code represented by this response payload.",
+            "format": "int32"
+          },
+          "message": {
+            "maxLength": 1000,
+            "minLength": 0,
+            "description": "Gets or sets the user-facing message for the current response."
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 0,
+            "description": "Gets or sets the short title describing the current response outcome."
+          },
+          "trace_id": {
+            "maxLength": 100,
+            "minLength": 0,
+            "description": "Gets or sets the trace identifier used to correlate the response with logs and telemetry."
+          }
+        },
+        "description": "Represents the standard API response envelope returned to clients."
+      },
+      "ResultModel<object>_37": {
+        "title": "ResultModel<object>",
+        "type": "object",
+        "properties": {
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Gets or sets the payload returned to the client.",
+                "$ref": "#/components/schemas/IdentityRoleResponse"
+              }
+            ]
+          },
+          "status_code": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Gets or sets the HTTP status code represented by this response payload.",
+            "format": "int32"
+          },
+          "message": {
+            "maxLength": 1000,
+            "minLength": 0,
+            "description": "Gets or sets the user-facing message for the current response."
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 0,
+            "description": "Gets or sets the short title describing the current response outcome."
+          },
+          "trace_id": {
+            "maxLength": 100,
+            "minLength": 0,
+            "description": "Gets or sets the trace identifier used to correlate the response with logs and telemetry."
+          }
+        },
+        "description": "Represents the standard API response envelope returned to clients."
+      },
+      "ResultModel<object>_38": {
+        "title": "ResultModel<object>",
+        "type": "object",
+        "properties": {
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Gets or sets the payload returned to the client.",
+                "$ref": "#/components/schemas/IdentityRoleResponse"
+              }
+            ]
+          },
+          "status_code": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Gets or sets the HTTP status code represented by this response payload.",
+            "format": "int32"
+          },
+          "message": {
+            "maxLength": 1000,
+            "minLength": 0,
+            "description": "Gets or sets the user-facing message for the current response."
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 0,
+            "description": "Gets or sets the short title describing the current response outcome."
+          },
+          "trace_id": {
+            "maxLength": 100,
+            "minLength": 0,
+            "description": "Gets or sets the trace identifier used to correlate the response with logs and telemetry."
+          }
+        },
+        "description": "Represents the standard API response envelope returned to clients."
+      },
+      "ResultModel<object>_4": {
+        "title": "ResultModel<object>",
+        "type": "object",
+        "properties": {
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Gets or sets the payload returned to the client.",
+                "$ref": "#/components/schemas/TenantResponse"
+              }
+            ]
+          },
+          "status_code": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Gets or sets the HTTP status code represented by this response payload.",
+            "format": "int32"
+          },
+          "message": {
+            "maxLength": 1000,
+            "minLength": 0,
+            "description": "Gets or sets the user-facing message for the current response."
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 0,
+            "description": "Gets or sets the short title describing the current response outcome."
+          },
+          "trace_id": {
+            "maxLength": 100,
+            "minLength": 0,
+            "description": "Gets or sets the trace identifier used to correlate the response with logs and telemetry."
+          }
+        },
+        "description": "Represents the standard API response envelope returned to clients."
+      },
+      "ResultModel<object>_5": {
+        "title": "ResultModel<object>",
+        "type": "object",
+        "properties": {
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Gets or sets the payload returned to the client.",
+                "$ref": "#/components/schemas/TenantResponse"
+              }
+            ]
+          },
+          "status_code": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Gets or sets the HTTP status code represented by this response payload.",
+            "format": "int32"
+          },
+          "message": {
+            "maxLength": 1000,
+            "minLength": 0,
+            "description": "Gets or sets the user-facing message for the current response."
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 0,
+            "description": "Gets or sets the short title describing the current response outcome."
+          },
+          "trace_id": {
+            "maxLength": 100,
+            "minLength": 0,
+            "description": "Gets or sets the trace identifier used to correlate the response with logs and telemetry."
+          }
+        },
+        "description": "Represents the standard API response envelope returned to clients."
+      },
+      "ResultModel<object>_6": {
+        "title": "ResultModel<object>",
+        "type": "object",
+        "properties": {
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Gets or sets the payload returned to the client.",
+                "$ref": "#/components/schemas/TenantResponse"
+              }
+            ]
+          },
+          "status_code": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Gets or sets the HTTP status code represented by this response payload.",
+            "format": "int32"
+          },
+          "message": {
+            "maxLength": 1000,
+            "minLength": 0,
+            "description": "Gets or sets the user-facing message for the current response."
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 0,
+            "description": "Gets or sets the short title describing the current response outcome."
+          },
+          "trace_id": {
+            "maxLength": 100,
+            "minLength": 0,
+            "description": "Gets or sets the trace identifier used to correlate the response with logs and telemetry."
+          }
+        },
+        "description": "Represents the standard API response envelope returned to clients."
+      },
+      "ResultModel<object>_7": {
+        "title": "ResultModel<object>",
+        "type": "object",
+        "properties": {
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Gets or sets the payload returned to the client.",
+                "$ref": "#/components/schemas/TenantResponse"
+              }
+            ]
+          },
+          "status_code": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Gets or sets the HTTP status code represented by this response payload.",
+            "format": "int32"
+          },
+          "message": {
+            "maxLength": 1000,
+            "minLength": 0,
+            "description": "Gets or sets the user-facing message for the current response."
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 0,
+            "description": "Gets or sets the short title describing the current response outcome."
+          },
+          "trace_id": {
+            "maxLength": 100,
+            "minLength": 0,
+            "description": "Gets or sets the trace identifier used to correlate the response with logs and telemetry."
+          }
+        },
+        "description": "Represents the standard API response envelope returned to clients."
+      },
+      "ResultModel<object>_8": {
+        "title": "ResultModel<object>",
+        "type": "object",
+        "properties": {
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Gets or sets the payload returned to the client.",
+                "$ref": "#/components/schemas/TenantResponse"
+              }
+            ]
+          },
+          "status_code": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Gets or sets the HTTP status code represented by this response payload.",
+            "format": "int32"
+          },
+          "message": {
+            "maxLength": 1000,
+            "minLength": 0,
+            "description": "Gets or sets the user-facing message for the current response."
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 0,
+            "description": "Gets or sets the short title describing the current response outcome."
+          },
+          "trace_id": {
+            "maxLength": 100,
+            "minLength": 0,
+            "description": "Gets or sets the trace identifier used to correlate the response with logs and telemetry."
+          }
+        },
+        "description": "Represents the standard API response envelope returned to clients."
+      },
+      "ResultModel<object>_9": {
+        "title": "ResultModel<object>",
+        "type": "object",
+        "properties": {
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Gets or sets the payload returned to the client.",
+                "$ref": "#/components/schemas/TenantResponse"
+              }
+            ]
+          },
+          "status_code": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Gets or sets the HTTP status code represented by this response payload.",
+            "format": "int32"
+          },
+          "message": {
+            "maxLength": 1000,
+            "minLength": 0,
+            "description": "Gets or sets the user-facing message for the current response."
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 0,
+            "description": "Gets or sets the short title describing the current response outcome."
+          },
+          "trace_id": {
+            "maxLength": 100,
+            "minLength": 0,
+            "description": "Gets or sets the trace identifier used to correlate the response with logs and telemetry."
+          }
+        },
+        "description": "Represents the standard API response envelope returned to clients."
+      },
+      "ResultModelOfIdentityAuthenticatorSetupResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Gets or sets the payload returned to the client.",
+                "$ref": "#/components/schemas/IdentityAuthenticatorSetupResponse"
+              }
+            ]
+          },
+          "status_code": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Gets or sets the HTTP status code represented by this response payload.",
+            "format": "int32"
+          },
+          "message": {
+            "maxLength": 1000,
+            "minLength": 0,
+            "description": "Gets or sets the user-facing message for the current response."
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 0,
+            "description": "Gets or sets the short title describing the current response outcome."
+          },
+          "trace_id": {
+            "maxLength": 100,
+            "minLength": 0,
+            "description": "Gets or sets the trace identifier used to correlate the response with logs and telemetry."
+          },
+          "errors": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "description": "Gets or sets validation or business errors for non-success responses."
+          }
+        },
+        "description": "Represents the standard API response envelope returned to clients."
+      },
+      "ResultModelOfIdentityRecoveryCodesResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Gets or sets the payload returned to the client.",
+                "$ref": "#/components/schemas/IdentityRecoveryCodesResponse"
+              }
+            ]
+          },
+          "status_code": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Gets or sets the HTTP status code represented by this response payload.",
+            "format": "int32"
+          },
+          "message": {
+            "maxLength": 1000,
+            "minLength": 0,
+            "description": "Gets or sets the user-facing message for the current response."
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 0,
+            "description": "Gets or sets the short title describing the current response outcome."
+          },
+          "trace_id": {
+            "maxLength": 100,
+            "minLength": 0,
+            "description": "Gets or sets the trace identifier used to correlate the response with logs and telemetry."
+          },
+          "errors": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "description": "Gets or sets validation or business errors for non-success responses."
+          }
+        },
+        "description": "Represents the standard API response envelope returned to clients."
+      },
+      "ResultModelOfIdentityRoleResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Gets or sets the payload returned to the client.",
+                "$ref": "#/components/schemas/IdentityRoleResponse"
+              }
+            ]
+          },
+          "status_code": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Gets or sets the HTTP status code represented by this response payload.",
+            "format": "int32"
+          },
+          "message": {
+            "maxLength": 1000,
+            "minLength": 0,
+            "description": "Gets or sets the user-facing message for the current response."
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 0,
+            "description": "Gets or sets the short title describing the current response outcome."
+          },
+          "trace_id": {
+            "maxLength": 100,
+            "minLength": 0,
+            "description": "Gets or sets the trace identifier used to correlate the response with logs and telemetry."
+          },
+          "errors": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "description": "Gets or sets validation or business errors for non-success responses."
+          }
+        },
+        "description": "Represents the standard API response envelope returned to clients."
+      },
+      "ResultModelOfIdentitySessionResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Gets or sets the payload returned to the client.",
+                "$ref": "#/components/schemas/IdentitySessionResponse"
+              }
+            ]
+          },
+          "status_code": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Gets or sets the HTTP status code represented by this response payload.",
+            "format": "int32"
+          },
+          "message": {
+            "maxLength": 1000,
+            "minLength": 0,
+            "description": "Gets or sets the user-facing message for the current response."
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 0,
+            "description": "Gets or sets the short title describing the current response outcome."
+          },
+          "trace_id": {
+            "maxLength": 100,
+            "minLength": 0,
+            "description": "Gets or sets the trace identifier used to correlate the response with logs and telemetry."
+          },
+          "errors": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "description": "Gets or sets validation or business errors for non-success responses."
+          }
+        },
+        "description": "Represents the standard API response envelope returned to clients."
+      },
+      "ResultModelOfIdentityStatusResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Gets or sets the payload returned to the client.",
+                "$ref": "#/components/schemas/IdentityStatusResponse"
+              }
+            ]
+          },
+          "status_code": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Gets or sets the HTTP status code represented by this response payload.",
+            "format": "int32"
+          },
+          "message": {
+            "maxLength": 1000,
+            "minLength": 0,
+            "description": "Gets or sets the user-facing message for the current response."
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 0,
+            "description": "Gets or sets the short title describing the current response outcome."
+          },
+          "trace_id": {
+            "maxLength": 100,
+            "minLength": 0,
+            "description": "Gets or sets the trace identifier used to correlate the response with logs and telemetry."
+          },
+          "errors": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "description": "Gets or sets validation or business errors for non-success responses."
+          }
+        },
+        "description": "Represents the standard API response envelope returned to clients."
+      },
+      "ResultModelOfIdentityTokenValueResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Gets or sets the payload returned to the client.",
+                "$ref": "#/components/schemas/IdentityTokenValueResponse"
+              }
+            ]
+          },
+          "status_code": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Gets or sets the HTTP status code represented by this response payload.",
+            "format": "int32"
+          },
+          "message": {
+            "maxLength": 1000,
+            "minLength": 0,
+            "description": "Gets or sets the user-facing message for the current response."
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 0,
+            "description": "Gets or sets the short title describing the current response outcome."
+          },
+          "trace_id": {
+            "maxLength": 100,
+            "minLength": 0,
+            "description": "Gets or sets the trace identifier used to correlate the response with logs and telemetry."
+          },
+          "errors": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "description": "Gets or sets validation or business errors for non-success responses."
+          }
+        },
+        "description": "Represents the standard API response envelope returned to clients."
+      },
+      "ResultModelOfIdentityUserResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Gets or sets the payload returned to the client.",
+                "$ref": "#/components/schemas/IdentityUserResponse"
+              }
+            ]
+          },
+          "status_code": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Gets or sets the HTTP status code represented by this response payload.",
+            "format": "int32"
+          },
+          "message": {
+            "maxLength": 1000,
+            "minLength": 0,
+            "description": "Gets or sets the user-facing message for the current response."
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 0,
+            "description": "Gets or sets the short title describing the current response outcome."
+          },
+          "trace_id": {
+            "maxLength": 100,
+            "minLength": 0,
+            "description": "Gets or sets the trace identifier used to correlate the response with logs and telemetry."
+          },
+          "errors": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "description": "Gets or sets validation or business errors for non-success responses."
+          }
+        },
+        "description": "Represents the standard API response envelope returned to clients."
+      },
+      "ResultModelOfIReadOnlyListOfIdentityExternalLoginResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/IdentityExternalLoginResponse"
+            },
+            "description": "Gets or sets the payload returned to the client."
+          },
+          "status_code": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Gets or sets the HTTP status code represented by this response payload.",
+            "format": "int32"
+          },
+          "message": {
+            "maxLength": 1000,
+            "minLength": 0,
+            "description": "Gets or sets the user-facing message for the current response."
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 0,
+            "description": "Gets or sets the short title describing the current response outcome."
+          },
+          "trace_id": {
+            "maxLength": 100,
+            "minLength": 0,
+            "description": "Gets or sets the trace identifier used to correlate the response with logs and telemetry."
+          },
+          "errors": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "description": "Gets or sets validation or business errors for non-success responses."
+          }
+        },
+        "description": "Represents the standard API response envelope returned to clients."
+      },
+      "ResultModelOfIReadOnlyListOfIdentityRoleResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/IdentityRoleResponse"
+            },
+            "description": "Gets or sets the payload returned to the client."
+          },
+          "status_code": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Gets or sets the HTTP status code represented by this response payload.",
+            "format": "int32"
+          },
+          "message": {
+            "maxLength": 1000,
+            "minLength": 0,
+            "description": "Gets or sets the user-facing message for the current response."
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 0,
+            "description": "Gets or sets the short title describing the current response outcome."
+          },
+          "trace_id": {
+            "maxLength": 100,
+            "minLength": 0,
+            "description": "Gets or sets the trace identifier used to correlate the response with logs and telemetry."
+          },
+          "errors": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "description": "Gets or sets validation or business errors for non-success responses."
+          }
+        },
+        "description": "Represents the standard API response envelope returned to clients."
+      },
+      "ResultModelOfIReadOnlyListOfUserResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/UserResponse"
+            },
+            "description": "Gets or sets the payload returned to the client."
+          },
+          "status_code": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Gets or sets the HTTP status code represented by this response payload.",
+            "format": "int32"
+          },
+          "message": {
+            "maxLength": 1000,
+            "minLength": 0,
+            "description": "Gets or sets the user-facing message for the current response."
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 0,
+            "description": "Gets or sets the short title describing the current response outcome."
+          },
+          "trace_id": {
+            "maxLength": 100,
+            "minLength": 0,
+            "description": "Gets or sets the trace identifier used to correlate the response with logs and telemetry."
+          },
+          "errors": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "description": "Gets or sets validation or business errors for non-success responses."
+          }
+        },
+        "description": "Represents the standard API response envelope returned to clients."
+      },
+      "ResultModelOfObject": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "description": "Gets or sets the payload returned to the client."
+          },
+          "status_code": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Gets or sets the HTTP status code represented by this response payload.",
+            "format": "int32"
+          },
+          "message": {
+            "maxLength": 1000,
+            "minLength": 0,
+            "description": "Gets or sets the user-facing message for the current response."
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 0,
+            "description": "Gets or sets the short title describing the current response outcome."
+          },
+          "trace_id": {
+            "maxLength": 100,
+            "minLength": 0,
+            "description": "Gets or sets the trace identifier used to correlate the response with logs and telemetry."
+          },
+          "errors": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "description": "Gets or sets validation or business errors for non-success responses."
+          }
+        },
+        "description": "Represents the standard API response envelope returned to clients."
+      },
+      "ResultModelOfTenantResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Gets or sets the payload returned to the client.",
+                "$ref": "#/components/schemas/TenantResponse"
+              }
+            ]
+          },
+          "status_code": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Gets or sets the HTTP status code represented by this response payload.",
+            "format": "int32"
+          },
+          "message": {
+            "maxLength": 1000,
+            "minLength": 0,
+            "description": "Gets or sets the user-facing message for the current response."
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 0,
+            "description": "Gets or sets the short title describing the current response outcome."
+          },
+          "trace_id": {
+            "maxLength": 100,
+            "minLength": 0,
+            "description": "Gets or sets the trace identifier used to correlate the response with logs and telemetry."
+          },
+          "errors": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "description": "Gets or sets validation or business errors for non-success responses."
+          }
+        },
+        "description": "Represents the standard API response envelope returned to clients."
+      },
+      "ResultModelOfUserResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "description": "Gets or sets the payload returned to the client.",
+                "$ref": "#/components/schemas/UserResponse"
+              }
+            ]
+          },
+          "status_code": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Gets or sets the HTTP status code represented by this response payload.",
+            "format": "int32"
+          },
+          "message": {
+            "maxLength": 1000,
+            "minLength": 0,
+            "description": "Gets or sets the user-facing message for the current response."
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 0,
+            "description": "Gets or sets the short title describing the current response outcome."
+          },
+          "trace_id": {
+            "maxLength": 100,
+            "minLength": 0,
+            "description": "Gets or sets the trace identifier used to correlate the response with logs and telemetry."
+          },
+          "errors": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/Error"
+            },
+            "description": "Gets or sets validation or business errors for non-success responses."
+          }
+        },
+        "description": "Represents the standard API response envelope returned to clients."
+      },
+      "SetPasswordRequest": {
+        "required": [
+          "new_password"
+        ],
+        "type": "object",
+        "properties": {
+          "new_password": { }
+        }
+      },
+      "Severity": {
+        "type": "integer"
+      },
+      "TenantDatabaseRouteRequest": {
+        "required": [
+          "database_role",
+          "provider",
+          "connection_string_name",
+          "connection_string",
+          "database_name"
+        ],
+        "type": "object",
+        "properties": {
+          "database_role": { },
+          "provider": {
+            "$ref": "#/components/schemas/DatabaseProviderKind"
+          },
+          "connection_string_name": { },
+          "connection_string": { },
+          "database_name": { },
+          "enabled": {
+            "type": "boolean",
+            "default": true
+          }
+        }
+      },
+      "TenantDatabaseRouteResponse": {
+        "required": [
+          "database_role",
+          "provider",
+          "connection_string_name",
+          "database_name",
+          "enabled"
+        ],
+        "type": "object",
+        "properties": {
+          "database_role": { },
+          "provider": {
+            "$ref": "#/components/schemas/DatabaseProviderKind"
+          },
+          "connection_string_name": { },
+          "database_name": { },
+          "enabled": {
+            "type": "boolean"
+          }
+        }
+      },
+      "TenantDeploymentMode": {
+        "type": "integer"
+      },
+      "TenantDomainKind": {
+        "type": "integer"
+      },
+      "TenantDomainResponse": {
+        "required": [
+          "id",
+          "host",
+          "kind",
+          "is_primary",
+          "is_verified",
+          "is_system_owned"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "host": { },
+          "kind": {
+            "$ref": "#/components/schemas/TenantDomainKind"
+          },
+          "is_primary": {
+            "type": "boolean"
+          },
+          "is_verified": {
+            "type": "boolean"
+          },
+          "is_system_owned": {
+            "type": "boolean"
+          }
+        }
+      },
+      "TenantResponse": {
+        "required": [
+          "tenant_id",
+          "slug",
+          "display_name",
+          "owner_user_id",
+          "matched_host",
+          "deployment_mode",
+          "uses_dedicated_database",
+          "domains",
+          "database_routes"
+        ],
+        "type": "object",
+        "properties": {
+          "tenant_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "slug": { },
+          "display_name": { },
+          "owner_user_id": { },
+          "matched_host": { },
+          "deployment_mode": {
+            "$ref": "#/components/schemas/TenantDeploymentMode"
+          },
+          "uses_dedicated_database": {
+            "type": "boolean"
+          },
+          "domains": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TenantDomainResponse"
+            }
+          },
+          "database_routes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TenantDatabaseRouteResponse"
+            }
+          }
+        }
+      },
+      "UserResponse": {
+        "required": [
+          "id",
+          "email",
+          "display_name",
+          "bio",
+          "created_at"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "email": { },
+          "display_name": { },
+          "bio": { },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "Bearer": {
+        "type": "http",
+        "description": "JWT Bearer authentication",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Users"
+    },
+    {
+      "name": "Create user"
+    },
+    {
+      "name": "Update user"
+    },
+    {
+      "name": "Delete user"
+    },
+    {
+      "name": "Manage user"
+    },
+    {
+      "name": "Tenants"
+    },
+    {
+      "name": "Identity"
+    }
+  ]
+}

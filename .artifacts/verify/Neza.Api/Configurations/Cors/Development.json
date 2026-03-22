@@ -1,0 +1,11 @@
+{
+  "Cors": {
+    "Enabled": true,
+    "AllowedOrigins": [
+      "https://localhost:7114",
+      "http://localhost:5063",
+      "https://app.lvh.me:7114",
+      "http://app.lvh.me:5063"
+    ]
+  }
+}

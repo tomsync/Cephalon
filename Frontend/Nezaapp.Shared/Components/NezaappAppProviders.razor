@@ -1,0 +1,14 @@
+@using Nezaapp.Shared.Themes
+
+<MudThemeProvider Theme="@NezaappMudTheme.Default" />
+<MudPopoverProvider />
+<MudDialogProvider />
+<MudSnackbarProvider />
+<NezaappAuthenticationRuntime />
+
+@ChildContent
+
+@code {
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+}

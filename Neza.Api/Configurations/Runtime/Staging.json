@@ -1,0 +1,9 @@
+{
+  "ServiceRuntime": {
+    "EnableManagementEndpoints": true,
+    "LivenessPath": "/health/live",
+    "ReadinessPath": "/health/ready",
+    "ShutdownTimeoutSeconds": 45,
+    "OutboxHeartbeatTimeoutSeconds": 30
+  }
+}

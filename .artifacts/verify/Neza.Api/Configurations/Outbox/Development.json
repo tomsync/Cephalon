@@ -1,0 +1,19 @@
+{
+  "Outbox": {
+    "Enabled": true,
+    "Provider": "EfCoreSameDb",
+    "ConnectionStringName": "OutboxDb",
+    "BatchSize": 50,
+    "MaxConcurrentPublishes": 1,
+    "EmptyBatchDelayMs": 500,
+    "FailureDelayMs": 5000,
+    "ThrowOnPostCommitFailure": false,
+    "Redis": {
+      "StreamKey": "outbox:stream",
+      "ConsumerGroup": "outbox-group",
+      "ConsumerName": "neza-api",
+      "AppendInstanceIdToConsumerName": true,
+      "KeyPrefix": "cephalon:"
+    }
+  }
+}

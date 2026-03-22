@@ -1,0 +1,88 @@
+@using System.Reflection
+@using Microsoft.AspNetCore.Components.Authorization
+@using Microsoft.AspNetCore.Components.WebAssembly.Services
+@using Microsoft.AspNetCore.Components.WebAssembly.Hosting
+@inject LazyAssemblyLoader AssemblyLoader
+@inject IWebAssemblyHostEnvironment HostEnvironment
+
+<CascadingAuthenticationState>
+    <NezaappAppProviders>
+        <Router AppAssembly="@typeof(App).Assembly"
+                AdditionalAssemblies="@_lazyLoadedAssemblies"
+                OnNavigateAsync="HandleNavigateAsync"
+                NotFoundPage="typeof(Pages.NotFound)">
+            <Found Context="routeData">
+                <AuthorizeRouteView RouteData="@routeData" DefaultLayout="@typeof(PublicLayout)">
+                    <NotAuthorized>
+                        <RouteAccessBoundary />
+                    </NotAuthorized>
+                    <Authorizing>
+                        <MudContainer MaxWidth="MaxWidth.Small" Class="py-8">
+                            <MudStack AlignItems="AlignItems.Center" Spacing="2">
+                                <MudProgressCircular Indeterminate="true" Color="Color.Primary" />
+                                <MudText Typo="Typo.body2">Checking session...</MudText>
+                            </MudStack>
+                        </MudContainer>
+                    </Authorizing>
+                </AuthorizeRouteView>
+                <FocusOnNavigate RouteData="@routeData" Selector="h1" />
+            </Found>
+        </Router>
+    </NezaappAppProviders>
+</CascadingAuthenticationState>
+
+@code {
+    private static readonly string[] _usersAssemblies = ["Mod.Users.dll"];
+    private readonly List<Assembly> _lazyLoadedAssemblies = [];
+    private Task? _usersAssembliesLoadTask;
+    private bool _useLazyLoading = true;
+    private bool _usersAssembliesLoaded;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _useLazyLoading = !string.Equals(
+            HostEnvironment.Environment,
+            "Development",
+            StringComparison.OrdinalIgnoreCase);
+
+        if (!_useLazyLoading)
+            await EnsureUsersAssembliesLoadedAsync();
+    }
+
+    private async Task HandleNavigateAsync(Microsoft.AspNetCore.Components.Routing.NavigationContext navigationContext)
+    {
+        if (!_useLazyLoading)
+        {
+            await EnsureUsersAssembliesLoadedAsync();
+            return;
+        }
+
+        if (!navigationContext.Path.StartsWith("users", StringComparison.OrdinalIgnoreCase))
+        {
+            return;
+        }
+
+        await EnsureUsersAssembliesLoadedAsync();
+    }
+
+    private Task EnsureUsersAssembliesLoadedAsync()
+    {
+        if (_usersAssembliesLoaded)
+            return Task.CompletedTask;
+
+        return _usersAssembliesLoadTask ??= LoadUsersAssembliesAsync();
+    }
+
+    private async Task LoadUsersAssembliesAsync()
+    {
+        var assemblies = await AssemblyLoader.LoadAssembliesAsync(_usersAssemblies);
+
+        foreach (var assembly in assemblies)
+        {
+            if (!_lazyLoadedAssemblies.Contains(assembly))
+                _lazyLoadedAssemblies.Add(assembly);
+        }
+
+        _usersAssembliesLoaded = true;
+    }
+}

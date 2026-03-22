@@ -1,0 +1,7 @@
+{
+  "Jwt": {
+    "Issuer": "neza-api",
+    "Audience": "neza-api-clients",
+    "AccessTokenLifetimeMinutes": 30
+  }
+}

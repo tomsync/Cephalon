@@ -1,0 +1,12 @@
+{
+  "MultiTenancy": {
+    "Enabled": false,
+    "ResolveFromHost": true,
+    "RejectUnknownHosts": true,
+    "AutoMigrateDedicatedDatabasesOnSwitch": true,
+    "ApplyDedicatedDatabaseMigrationsOnStartup": true,
+    "CacheTtlSeconds": 300,
+    "ControlPlaneHosts": [ "api.staging.example.com" ],
+    "SystemBaseDomains": [ "staging.example.com" ]
+  }
+}

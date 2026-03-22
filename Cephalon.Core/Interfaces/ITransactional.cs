@@ -1,7 +1,9 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+using System.Data;
 
 namespace Cephalon.Core.Interfaces;
 
-public interface ITransactional { }
+public interface ITransactional
+{
+    IsolationLevel IsolationLevel => IsolationLevel.Serializable;
+    bool UseOutbox => false;
+}

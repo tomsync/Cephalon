@@ -1,0 +1,1 @@
+M:System.Guid.NewGuid;Use Cephalon.Extensions.GuidGenerator.NewGuid() so the solution consistently generates Guid version 7 values.

@@ -1,0 +1,78 @@
+@page "/workspace"
+@layout UserLayout
+@attribute [Authorize(Policy = NezaappAuthPolicies.TenantBoundUser)]
+@inject NavigationManager Navigation
+
+<SeoHead Title="User workspace"
+         Description="หน้าใช้งานประจำวันสำหรับ user พร้อม shared drawer layout, SEO helper และ component กลาง"
+         Keywords="Nezaapp User Workspace, Blazor Layout, Shared Components"
+         CanonicalPath="/workspace"
+         StructuredDataJson="@_structuredDataJson" />
+
+<PageHeader Eyebrow="User layout"
+            Title="Workspace สำหรับงานประจำวันของผู้ใช้"
+            Description="หน้านี้ใช้ user shell เดียวกับทุกโมดูลที่ต้องการ drawer navigation, card layout และ MudBlazor component พร้อมใช้">
+    <Actions>
+        <MudButton Href="/sign-in" Variant="Variant.Outlined" Color="Color.Primary">Switch account</MudButton>
+    </Actions>
+</PageHeader>
+
+<MudGrid Spacing="3">
+    <MudItem xs="12" md="8">
+        <MudPaper Elevation="0" Outlined="true" Height="100%" Class="pa-6">
+            <MudText Typo="Typo.h6" Class="mb-3">Today focus</MudText>
+            <MudText Typo="Typo.body1" Class="mb-4">
+                หน้า user ใช้ shell เดียวกับทีมอื่นได้ทันที โดยเปลี่ยนแค่ content ใน body ไม่ต้องตั้งค่า theme หรือ provider ซ้ำ
+            </MudText>
+            <MudProgressLinear Value="72" Rounded="true" Color="Color.Primary" Class="mb-3" />
+            <MudText Typo="Typo.body2">72% ของ onboarding flow พร้อมสำหรับโมดูลถัดไป</MudText>
+        </MudPaper>
+    </MudItem>
+
+    <MudItem xs="12" md="4">
+        <MudPaper Elevation="0" Outlined="true" Height="100%" Class="pa-6 mud-background-gray">
+            <MudText Typo="Typo.h6" Class="mb-3">Quick metrics</MudText>
+            <MudStack Spacing="0">
+                <MudText Typo="Typo.h3">18</MudText>
+                <MudText Typo="Typo.body2" Class="mud-text-secondary">shared components reusable across pages</MudText>
+            </MudStack>
+        </MudPaper>
+    </MudItem>
+
+    <MudItem xs="12" md="6">
+        <MudPaper Elevation="0" Outlined="true" Height="100%" Class="pa-6">
+            <MudText Typo="Typo.h6" Class="mb-3">Why this layout exists</MudText>
+            <MudList T="string" Dense="true">
+                <MudListItem>แยก navigation ที่ผู้ใช้ใช้บ่อยออกจากหน้า public</MudListItem>
+                <MudListItem>รองรับ flow ที่ interactive มากกว่า marketing pages</MudListItem>
+                <MudListItem>เก็บ visual hierarchy ให้คงที่ทุกโมดูลของ user space</MudListItem>
+            </MudList>
+        </MudPaper>
+    </MudItem>
+
+    <MudItem xs="12" md="6">
+        <MudPaper Elevation="0" Outlined="true" Height="100%" Class="pa-6">
+            <MudText Typo="Typo.h6" Class="mb-3">SEO that stays reusable</MudText>
+            <MudList T="string" Dense="true">
+                <MudListItem>แต่ละหน้าตั้ง title, description และ canonical path ผ่าน component เดียว</MudListItem>
+                <MudListItem>open graph และ twitter tags ถูกสร้างตาม site defaults อัตโนมัติ</MudListItem>
+                <MudListItem>structured data เพิ่มได้ต่อหน้าโดยไม่ต้องแตะ host html ซ้ำ</MudListItem>
+            </MudList>
+        </MudPaper>
+    </MudItem>
+</MudGrid>
+
+@code {
+    private string _structuredDataJson = string.Empty;
+
+    protected override void OnInitialized()
+    {
+        _structuredDataJson = JsonSerializer.Serialize(new
+        {
+            @context = "https://schema.org",
+            @type = "WebPage",
+            name = "Nezaapp User Workspace",
+            url = Navigation.ToAbsoluteUri("/workspace").ToString()
+        });
+    }
+}

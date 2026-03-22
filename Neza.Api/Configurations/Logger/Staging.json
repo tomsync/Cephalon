@@ -1,0 +1,66 @@
+{
+  "Serilog": {
+    "MinimumLevel": {
+      "Default": "Information",
+      "Override": {
+        "Microsoft": "Warning",
+        "System": "Warning"
+      }
+    },
+    "Using": [
+      "Serilog.Sinks.Console",
+      "Serilog.Sinks.File"
+    ],
+    "WriteTo": [
+      {
+        "Name": "Console"
+      },
+      {
+        "Name": "File",
+        "Args": {
+          "path": "Logs/log-.json",
+          "formatter": "Serilog.Formatting.Json.JsonFormatter, Serilog",
+          "rollingInterval": "Day",
+          "shared": true,
+          "fileSizeLimitBytes": 20971520,
+          "rollOnFileSizeLimit": true
+        }
+      }
+    ],
+    "Enrich": ["FromLogContext", "WithSpan"]
+  },
+  "HttpLogging": {
+    "Enabled": true,
+    "RequestBody": false,
+    "ResponseBody": false,
+    "ClientIp": true,
+    "UserId": true,
+    "IncludeHeaders": ["Referer", "User-Agent", "X-Forwarded-For", "X-Forwarded-Proto"],
+    "ExcludedPaths": ["/health/live", "/health/ready", "/openapi", "/scalar"],
+    "RequestBodyLogLimit": 1024,
+    "ResponseBodyLogLimit": 1024,
+    "TextMediaTypes": ["application/json", "application/problem+json"]
+  },
+  "OpenTelemetry": {
+    "Tracing": {
+      "Enabled": true,
+      "Exporter": "Otlp",
+      "Otlp": {
+        "Endpoint": "http://otel-collector:4317"
+      },
+      "Jaeger": {
+        "Endpoint": "http://jaeger:14250"
+      },
+      "Zipkin": {
+        "Endpoint": "http://zipkin:9411/api/v2/spans"
+      }
+    },
+    "Metrics": {
+      "Enabled": true,
+      "Exporter": "Otlp",
+      "Otlp": {
+        "Endpoint": "http://otel-collector:4317"
+      }
+    }
+  }
+}

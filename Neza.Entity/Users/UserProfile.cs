@@ -1,18 +1,19 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+using Cephalon.Extensions.Entities;
+using Snowfake.ix;
 
 namespace Neza.Entity.Users;
 
-public class UserProfile
+public class UserProfile : AuditableEntity, ITenantOwnedEntity
 {
-    public Guid UserId { get; private set; }
-    public string? Bio { get; private set; }
+    public Sfid tenant_id { get; set; }
+    public Sfid user_id { get; private set; }
+    public string? bio { get; private set; }
 
     private UserProfile() { } // EF
-    public UserProfile(Guid userId, string? bio)
+
+    public UserProfile(Sfid userId, string? bio)
     {
-        UserId = userId;
-        Bio = string.IsNullOrWhiteSpace(bio) ? null : bio.Trim();
+        user_id = userId;
+        this.bio = string.IsNullOrWhiteSpace(bio) ? null : bio.Trim();
     }
 }

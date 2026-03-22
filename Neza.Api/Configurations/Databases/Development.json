@@ -1,0 +1,37 @@
+{
+  "Databases": {
+    "Runtime": {
+      "EnableDetailedErrors": true,
+      "EnableSensitiveDataLogging": false,
+      "EnableRetryOnFailure": true,
+      "MaxRetryCount": 5,
+      "MaxRetryDelaySeconds": 10,
+      "CommandTimeoutSeconds": 30,
+      "MaxBatchSize": 128
+    },
+    "Write": {
+      "Provider": "PostgreSql",
+      "ConnectionStringName": "WriteDb",
+      "Runtime": {
+        "EnableRetryOnFailure": false
+      }
+    },
+    "Read": {
+      "Provider": "PostgreSql",
+      "ConnectionStringName": "ReadDb"
+    },
+    "Outbox": {
+      "Provider": "PostgreSql",
+      "ConnectionStringName": "OutboxDb"
+    },
+    "History": {
+      "Provider": "PostgreSql",
+      "ConnectionStringName": "HistoryDb"
+    }
+  },
+  "DatabaseMigrations": {
+    "ApplyOnStartup": true,
+    "ExitAfterApply": false,
+    "Targets": [ "write", "read", "outbox", "history" ]
+  }
+}

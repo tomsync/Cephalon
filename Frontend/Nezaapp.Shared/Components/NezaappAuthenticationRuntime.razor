@@ -1,0 +1,202 @@
+@implements IAsyncDisposable
+@inject BrowserActivityMonitor ActivityMonitor
+@inject IDialogService DialogService
+@inject INezaappAuthenticationService AuthenticationService
+
+@code {
+    private readonly CancellationTokenSource _disposeSource = new();
+    private PeriodicTimer? _timer;
+    private Task? _monitorTask;
+    private IDialogReference? _dialogReference;
+    private bool _dialogOpen;
+    private SessionWarningKind? _dialogKind;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+            return;
+
+        AuthenticationService.SessionChanged += HandleSessionChanged;
+        await AuthenticationService.EnsureInitializedAsync();
+        await ActivityMonitor.EnsureInitializedAsync();
+
+        _timer = new PeriodicTimer(TimeSpan.FromSeconds(Math.Max(10, AuthenticationService.Options.MonitorIntervalSeconds)));
+        _monitorTask = MonitorSessionAsync(_disposeSource.Token);
+    }
+
+    private async Task MonitorSessionAsync(CancellationToken cancellationToken)
+    {
+        while (_timer is not null && await _timer.WaitForNextTickAsync(cancellationToken))
+        {
+            var session = AuthenticationService.CurrentSession;
+            if (session?.expires_at is null || string.IsNullOrWhiteSpace(session.access_token))
+            {
+                await CloseDialogAsync();
+                continue;
+            }
+
+            var remaining = session.expires_at.Value - DateTimeOffset.UtcNow;
+            if (remaining <= TimeSpan.Zero)
+            {
+                await CloseDialogAsync();
+                await AuthenticationService.LogoutAsync(revoke_server_session: false, navigate_to_sign_in: false, cancellationToken);
+                continue;
+            }
+
+            var lastActivity = await ActivityMonitor.GetLastActivityAsync(cancellationToken);
+            var isVisible = await ActivityMonitor.IsVisibleAsync(cancellationToken);
+            var warningWindow = TimeSpan.FromMinutes(Math.Max(1, AuthenticationService.Options.WarningWindowMinutes));
+            var inactivityWarningWindow = TimeSpan.FromMinutes(Math.Max(1, AuthenticationService.Options.InactivityWarningMinutes));
+            var inactivityGraceWindow = TimeSpan.FromMinutes(Math.Max(1, AuthenticationService.Options.InactivityLogoutGraceMinutes));
+            var refreshWindow = TimeSpan.FromSeconds(Math.Max(30, AuthenticationService.Options.ActivityRefreshWindowSeconds));
+            var now = DateTimeOffset.UtcNow;
+            var hasRecentActivity = lastActivity.HasValue && now - lastActivity.Value <= refreshWindow;
+            var shouldShowIdleWarning = lastActivity.HasValue && now - lastActivity.Value >= inactivityWarningWindow;
+            var shouldShowExpiryWarning = remaining <= warningWindow;
+
+            if (_dialogOpen && _dialogKind is SessionWarningKind.TokenExpiry && !shouldShowIdleWarning && !shouldShowExpiryWarning)
+            {
+                await CloseDialogAsync();
+                continue;
+            }
+
+            if (!_dialogOpen && !shouldShowIdleWarning && !shouldShowExpiryWarning)
+                continue;
+
+            if (!shouldShowIdleWarning && hasRecentActivity && isVisible)
+            {
+                var refreshed = await AuthenticationService.TryRefreshSessionAsync(false, cancellationToken);
+                if (refreshed)
+                {
+                    await CloseDialogAsync();
+                    continue;
+                }
+            }
+
+            if (_dialogOpen)
+                continue;
+
+            if (shouldShowIdleWarning)
+            {
+                var idleDeadline = MinDateTimeOffset(now.Add(inactivityGraceWindow), session.expires_at.Value);
+
+                _dialogReference = await ShowWarningDialogAsync(
+                    kind: SessionWarningKind.Idle,
+                    title: "Inactive session",
+                    description: $"ไม่มีการใช้งานเกิน {Math.Max(1, AuthenticationService.Options.InactivityWarningMinutes)} นาที เพื่อความปลอดภัย ระบบจะ sign out อัตโนมัติถ้าไม่กดต่ออายุ session ภายในเวลาที่กำหนด",
+                    countdownLabel: "Auto sign out in",
+                    deadline: idleDeadline);
+            }
+            else
+            {
+                _dialogReference = await ShowWarningDialogAsync(
+                    kind: SessionWarningKind.TokenExpiry,
+                    title: "Session expiring",
+                    description: "เพื่อความปลอดภัย ระบบจะ sign out อัตโนมัติเมื่อ token หมดเวลา ถ้ายังใช้งานอยู่ให้กดต่ออายุ session",
+                    countdownLabel: "Remaining time",
+                    deadline: session.expires_at.Value);
+            }
+
+            _ = ObserveDialogAsync(_dialogReference);
+        }
+    }
+
+    private async Task ObserveDialogAsync(IDialogReference dialogReference)
+    {
+        var result = await dialogReference.Result;
+        _dialogOpen = false;
+        _dialogReference = null;
+        _dialogKind = null;
+
+        if (result is null || result.Canceled)
+            return;
+
+        if (result.Data is bool keepSession && keepSession)
+        {
+            await AuthenticationService.TryRefreshSessionAsync(true);
+            return;
+        }
+
+        await AuthenticationService.LogoutAsync(revoke_server_session: true, navigate_to_sign_in: false);
+    }
+
+    private async Task<IDialogReference> ShowWarningDialogAsync(
+        SessionWarningKind kind,
+        string title,
+        string description,
+        string countdownLabel,
+        DateTimeOffset deadline)
+    {
+        _dialogOpen = true;
+        _dialogKind = kind;
+
+        return await DialogService.ShowAsync<SessionExpiryDialog>(
+            title,
+            new DialogParameters
+            {
+                [nameof(SessionExpiryDialog.Title)] = title,
+                [nameof(SessionExpiryDialog.Description)] = description,
+                [nameof(SessionExpiryDialog.CountdownLabel)] = countdownLabel,
+                [nameof(SessionExpiryDialog.Deadline)] = deadline
+            },
+            new DialogOptions
+            {
+                CloseButton = false,
+                BackdropClick = false,
+                CloseOnEscapeKey = false,
+                FullWidth = true,
+                MaxWidth = MaxWidth.Small
+            });
+    }
+
+    private static DateTimeOffset MinDateTimeOffset(DateTimeOffset left, DateTimeOffset right)
+        => left <= right ? left : right;
+
+    private void HandleSessionChanged(object? sender, EventArgs e)
+    {
+        _ = InvokeAsync(async () =>
+        {
+            if (!AuthenticationService.IsAuthenticated)
+                await CloseDialogAsync();
+        });
+    }
+
+    private async Task CloseDialogAsync()
+    {
+        _dialogOpen = false;
+        _dialogKind = null;
+
+        if (_dialogReference is null)
+            return;
+
+        DialogService.Close(_dialogReference);
+        _dialogReference = null;
+        await Task.CompletedTask;
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        AuthenticationService.SessionChanged -= HandleSessionChanged;
+        _disposeSource.Cancel();
+        _timer?.Dispose();
+
+        if (_monitorTask is not null)
+        {
+            try
+            {
+                await _monitorTask;
+            }
+            catch (OperationCanceledException)
+            {
+            }
+        }
+
+        _disposeSource.Dispose();
+    }
+
+    private enum SessionWarningKind
+    {
+        Idle,
+        TokenExpiry
+    }
+}

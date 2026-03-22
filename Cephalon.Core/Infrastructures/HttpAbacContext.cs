@@ -10,12 +10,15 @@ public sealed class HttpAbacContext : IAbacContext
     private readonly FrozenSet<string> _roles;
     private readonly FrozenDictionary<string, string[]> _attributes;
 
-    public HttpAbacContext(IHttpContextAccessor accessor)
+    public HttpAbacContext(IHttpContextAccessor accessor, ITenantContextAccessor? tenantContextAccessor = null)
     {
         var user = accessor.HttpContext?.User;
+        var tenantContext = tenantContextAccessor?.Current;
         IsAuthenticated = user?.Identity?.IsAuthenticated == true;
         UserId = user?.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? user?.FindFirst("sub")?.Value;
-        TenantId = user?.FindFirst("tenant-id")?.Value ?? user?.FindFirst("tenant")?.Value;
+        TenantId = user?.FindFirst("tenant-id")?.Value
+            ?? user?.FindFirst("tenant")?.Value
+            ?? tenantContext?.tenant_id?.ToString();
 
         var claims = user?.Claims ?? Enumerable.Empty<Claim>();
 

@@ -1,0 +1,42 @@
+@inject SideBarService sideBarService
+
+<MudDrawerHeader>
+    xxy
+</MudDrawerHeader>
+
+    @if (!string.IsNullOrWhiteSpace(Description))
+    {
+        <MudText Typo="Typo.body2" Class="mud-text-secondary">@Description</MudText>
+    }
+    <MudNavMenu >
+    <MudDivider Class="my-4" />
+        @foreach (var item in Items)
+        {
+            <MudNavLink Href="@item.Href" Match="@item.Match" Icon="@item.Icon">
+                @item.Text
+            </MudNavLink>
+        }
+    </MudNavMenu>
+    <MudSpacer />
+    
+    <!-- ส่วน Footer -->
+<div class="d-flex justify-space-between" style="border-top:1px solid #999">
+    @if (sideBarService.IsOpen)
+    {
+        <MudText Typo="Typo.body2" Class="py-4 px-2">v1.0.0</MudText>
+    }
+    <MudIconButton Class="@(sideBarService.IsOpen ? "mr-1" : "ml-1")" OnClick="sideBarService.ToggleResponsive" Icon="@Icons.Material.Filled.Lock" Color="Color.Secondary" aria-label="add to favorite" />
+</div>
+@code {
+    [Parameter]
+    public string Eyebrow { get; set; } = "Navigation";
+
+    [Parameter, EditorRequired]
+    public string Title { get; set; } = string.Empty;
+
+    [Parameter]
+    public string? Description { get; set; }
+
+    [Parameter, EditorRequired]
+    public IReadOnlyList<NavigationLinkItem> Items { get; set; } = Array.Empty<NavigationLinkItem>();
+}

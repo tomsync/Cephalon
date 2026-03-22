@@ -1,0 +1,94 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>Snowfake.ef</name>
+    </assembly>
+    <members>
+        <member name="T:Snowfake.ef.SfidDbContextExtensions">
+            <summary>
+            DbContext helpers for Snowfake-backed identifiers.
+            </summary>
+        </member>
+        <member name="M:Snowfake.ef.SfidDbContextExtensions.AssignSnowfakeKeys(Microsoft.EntityFrameworkCore.DbContext,Snowfake.ix.Abstractions.ISfidGenerator)">
+            <summary>
+            Assigns Snowfake identifiers to added entities whose Snowfake key properties are still unset.
+            </summary>
+        </member>
+        <member name="T:Snowfake.ef.SfidPropertyBuilderExtensions">
+            <summary>
+            EF Core model-building helpers for typed Snowfake identifiers.
+            </summary>
+        </member>
+        <member name="M:Snowfake.ef.SfidPropertyBuilderExtensions.HasSnowfakeConversion``1(Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder{``0},Snowfake.ef.SfidStorageKind)">
+            <summary>
+            Configures a typed Snowfake property with the appropriate value converter and comparer.
+            </summary>
+        </member>
+        <member name="M:Snowfake.ef.SfidPropertyBuilderExtensions.HasSnowfakeKey``1(Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder{``0},Snowfake.ef.SfidStorageKind)">
+            <summary>
+            Configures a typed Snowfake property for use as a primary key or generated identity column.
+            </summary>
+        </member>
+        <member name="T:Snowfake.ef.SfidStorageKind">
+            <summary>
+            Defines how typed Snowfake identifiers should be stored in the database.
+            </summary>
+        </member>
+        <member name="F:Snowfake.ef.SfidStorageKind.Int64">
+            <summary>
+            Store the identifier as a 64-bit integer.
+            </summary>
+        </member>
+        <member name="F:Snowfake.ef.SfidStorageKind.String">
+            <summary>
+            Store the identifier as a string for providers that do not support 64-bit integers well.
+            </summary>
+        </member>
+        <member name="T:Snowfake.ef.SfidToInt64Converter`1">
+            <summary>
+            Converts a typed Snowfake identifier to and from a 64-bit integer column.
+            </summary>
+        </member>
+        <member name="M:Snowfake.ef.SfidToInt64Converter`1.#ctor">
+            <summary>
+            Creates a new converter instance.
+            </summary>
+        </member>
+        <member name="T:Snowfake.ef.SfidToStringConverter`1">
+            <summary>
+            Converts a typed Snowfake identifier to and from a string column.
+            </summary>
+        </member>
+        <member name="M:Snowfake.ef.SfidToStringConverter`1.#ctor">
+            <summary>
+            Creates a new converter instance.
+            </summary>
+        </member>
+        <member name="T:Snowfake.ef.SfidValueComparer`1">
+            <summary>
+            Provides stable equality semantics for typed Snowfake identifiers in EF Core change tracking.
+            </summary>
+        </member>
+        <member name="M:Snowfake.ef.SfidValueComparer`1.#ctor">
+            <summary>
+            Creates a new comparer instance.
+            </summary>
+        </member>
+        <member name="T:Snowfake.ef.SfidValueGenerator`1">
+            <summary>
+            EF Core value generator for typed Snowfake primary keys.
+            </summary>
+        </member>
+        <member name="M:Snowfake.ef.SfidValueGenerator`1.#ctor(Snowfake.ix.Abstractions.ISfidGenerator)">
+            <summary>
+            Creates a new value generator.
+            </summary>
+        </member>
+        <member name="P:Snowfake.ef.SfidValueGenerator`1.GeneratesTemporaryValues">
+            <inheritdoc />
+        </member>
+        <member name="M:Snowfake.ef.SfidValueGenerator`1.Next(Microsoft.EntityFrameworkCore.ChangeTracking.EntityEntry)">
+            <inheritdoc />
+        </member>
+    </members>
+</doc>

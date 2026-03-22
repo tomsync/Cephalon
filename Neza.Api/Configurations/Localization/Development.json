@@ -1,0 +1,17 @@
+{
+  "Localization": {
+    "AutoDiscovery": true,
+    "IncludeSystemAssemblies": false,
+    "IncludeAssemblies": ["Neza.*", "Cephalon.*"],
+    "ExcludeAssemblies": [
+      "System.*",
+      "Microsoft.*",
+      "Newtonsoft.*",
+      "NuGet.*",
+      "Scalar.*",
+      "Swashbuckle.*",
+      "*.Tests",
+      "*.Test"
+    ]
+  }
+}

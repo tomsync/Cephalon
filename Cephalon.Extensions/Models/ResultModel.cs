@@ -7,6 +7,9 @@ using System.Text.Json.Serialization;
 
 namespace Cephalon.Extensions.Models;
 
+/// <summary>
+/// Represents the standard API response envelope returned to clients.
+/// </summary>
 public class ResultModel<TData>
 {
     // ลบ ConfigureLocalizer method ออก - ไม่ต้องใช้แล้ว
@@ -49,8 +52,8 @@ public class ResultModel<TData>
 
     public void AddError(Error error, int statusCode = StatusCodes.Status400BadRequest)
     {
-        Errors ??= new List<Error>();
-        Errors.Add(error);
+        errors ??= new List<Error>();
+        errors.Add(error);
         status_code = statusCode;
     }
 
@@ -66,13 +69,13 @@ public class ResultModel<TData>
 
     public void Error(List<Error> errors, string? message = null, string? title = null)
     {
-        this.Errors = errors;
+        this.errors = errors;
         SetStatus(StatusCodes.Status400BadRequest, title, message);
     }
 
     public void Error(List<Error> errors, int statusCode = StatusCodes.Status400BadRequest, string? message = null, string? title = null)
     {
-        this.Errors = errors;
+        this.errors = errors;
         SetStatus(statusCode, title, message);
     }
 
@@ -83,6 +86,9 @@ public class ResultModel<TData>
 
     //----------------------------- Attributes -----------------------------
 
+    /// <summary>
+    /// Gets or sets the payload returned to the client.
+    /// </summary>
     public TData data { get; set; }
 
     private string _title = string.Empty;
@@ -91,6 +97,9 @@ public class ResultModel<TData>
     private bool _titleExplicitlySet = false;
     private bool _messageExplicitlySet = false;
 
+    /// <summary>
+    /// Gets or sets the HTTP status code represented by this response payload.
+    /// </summary>
     public int status_code 
     { 
         get => _statusCode;
@@ -110,6 +119,9 @@ public class ResultModel<TData>
         }
     }
 
+    /// <summary>
+    /// Gets or sets the user-facing message for the current response.
+    /// </summary>
     [StringLength(1000)]
     public string message 
     { 
@@ -121,6 +133,9 @@ public class ResultModel<TData>
         }
     }
 
+    /// <summary>
+    /// Gets or sets the short title describing the current response outcome.
+    /// </summary>
     [StringLength(200)]
     public string title 
     { 
@@ -132,15 +147,27 @@ public class ResultModel<TData>
         }
     }
 
+    /// <summary>
+    /// Gets or sets the trace identifier used to correlate the response with logs and telemetry.
+    /// </summary>
     [StringLength(100)]
     public string trace_id { get; set; } = AppEnvironment.Version + "x" + (Activity.Current?.TraceId.ToString() ?? string.Empty);
 
+    /// <summary>
+    /// Gets or sets validation or business errors for non-success responses.
+    /// </summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public List<Error>? Errors { get; set; }
+    public List<Error>? errors { get; set; }
 }
 
 
+/// <summary>
+/// Represents a standard API response envelope that also carries metadata.
+/// </summary>
 public class ResultModelMetadata<TData, TMeta> : ResultModel<TData>
 {
-    public TMeta? Metadata { get; set; }
+    /// <summary>
+    /// Gets or sets additional metadata associated with the response payload.
+    /// </summary>
+    public TMeta? metadata { get; set; }
 }

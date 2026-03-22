@@ -1,0 +1,12 @@
+{
+  "MultiTenancy": {
+    "Enabled": false,
+    "ResolveFromHost": true,
+    "RejectUnknownHosts": false,
+    "AutoMigrateDedicatedDatabasesOnSwitch": true,
+    "ApplyDedicatedDatabaseMigrationsOnStartup": true,
+    "CacheTtlSeconds": 120,
+    "ControlPlaneHosts": [ "localhost", "api.lvh.me", "127.0.0.1" ],
+    "SystemBaseDomains": [ "lvh.me" ]
+  }
+}

@@ -6,9 +6,10 @@
       "dotnetRunMessages": true,
       "launchBrowser": true,
       "launchUrl": "scalar",
-      "applicationUrl": "http://localhost:5147",
+      "applicationUrl": "http://api.lvh.me:5247",
       "environmentVariables": {
-        "ASPNETCORE_ENVIRONMENT": "Development"
+        "ASPNETCORE_ENVIRONMENT": "Local",
+        "FORCE_KILL_PREVIOUS_INSTANCE": "true"
       }
     },
     "https": {
@@ -16,9 +17,10 @@
       "dotnetRunMessages": true,
       "launchBrowser": true,
       "launchUrl": "scalar",
-      "applicationUrl": "https://localhost:7124;http://localhost:5147",
+      "applicationUrl": "https://api.lvh.me:7224;http://api.lvh.me:5247",
       "environmentVariables": {
-        "ASPNETCORE_ENVIRONMENT": "Development"
+        "ASPNETCORE_ENVIRONMENT": "Local",
+        "FORCE_KILL_PREVIOUS_INSTANCE": "true"
       }
     }
   }

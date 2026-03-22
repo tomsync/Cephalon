@@ -1,0 +1,111 @@
+@page "/"
+@layout PublicLayout
+@inject NavigationManager Navigation
+
+<SeoHead Title="Modular frontend foundation"
+         Description="สร้างฐาน Frontend กลางสำหรับ Blazor WebAssembly ที่แชร์ layout, MudBlazor setup และ SEO helper ไปได้ทุกโมดูล"
+         Keywords="Nezaapp, Blazor WASM, MudBlazor, Shared Layout, SEO"
+         CanonicalPath="/"
+         StructuredDataJson="@_structuredDataJson" />
+
+<MudContainer MaxWidth="MaxWidth.Large">
+    <PageHeader Eyebrow="Public layout"
+                Title="Shared UI foundation สำหรับทุกโมดูลของ Nezaapp"
+                Description="Nezaapp.Shared กลายเป็นจุดรวมของ MudBlazor, reusable component, page shell และ SEO helper เพื่อให้แต่ละโมดูลของ Frontend ประกอบหน้าได้เร็วและคงมาตรฐานเดียวกัน">
+        <Actions>
+            <MudButton Href="/users/component1" Variant="Variant.Outlined" Color="Color.Primary">Open users module</MudButton>
+            <MudButton Href="/workspace" Variant="Variant.Filled" Color="Color.Primary">Open workspace</MudButton>
+            <MudButton Href="/admin" Variant="Variant.Outlined" Color="Color.Secondary">Admin preview</MudButton>
+        </Actions>
+    </PageHeader>
+
+    <MudGrid Spacing="3">
+        <MudItem xs="12" md="7">
+            <MudPaper Elevation="0" Height="100%" Class="pa-6 mud-theme-primary">
+                <MudChip T="string" Color="Color.Secondary" Variant="Variant.Filled" Class="mb-4">Nezaapp.Shared</MudChip>
+                <MudText Typo="Typo.h4" Class="mb-4">ติดตั้งครั้งเดียว ใช้ได้ทั้ง Public, Admin, User และ Blank flow</MudText>
+                <MudText Typo="Typo.body1" Class="mb-6">
+                    Shared library ตอนนี้รับหน้าที่ลงทะเบียน MudBlazor services, render theme providers, ช่วยประกอบ SEO metadata,
+                    และส่งมอบ layout ที่พร้อมใช้กับหน้าใหม่ใน `Nezaapp.Web` หรือโมดูลอื่นในอนาคต
+                </MudText>
+                <MudStack Row="true" Spacing="2" Wrap="Wrap.Wrap">
+                    <MudChip T="string" Color="Color.Default" Variant="Variant.Outlined">Public</MudChip>
+                    <MudChip T="string" Color="Color.Default" Variant="Variant.Outlined">Admin</MudChip>
+                    <MudChip T="string" Color="Color.Default" Variant="Variant.Outlined">User</MudChip>
+                    <MudChip T="string" Color="Color.Default" Variant="Variant.Outlined">Blank</MudChip>
+                    <MudChip T="string" Color="Color.Default" Variant="Variant.Outlined">SEO</MudChip>
+                </MudStack>
+            </MudPaper>
+        </MudItem>
+
+        <MudItem xs="12" md="5">
+            <MudPaper Elevation="0" Outlined="true" Height="100%" Class="pa-6 mud-background-gray">
+                <MudText Typo="Typo.overline" Color="Color.Secondary">What ships now</MudText>
+                <MudStack Spacing="3" Class="mt-3">
+                    <MudStack Spacing="0">
+                        <MudText Typo="Typo.h3">4</MudText>
+                        <MudText Typo="Typo.body2" Class="mud-text-secondary">shared layouts พร้อมใช้ในแอป</MudText>
+                    </MudStack>
+                    <MudStack Spacing="0">
+                        <MudText Typo="Typo.h3">1</MudText>
+                        <MudText Typo="Typo.body2" Class="mud-text-secondary">SEO component สำหรับ title, canonical, OG, Twitter และ JSON-LD</MudText>
+                    </MudStack>
+                    <MudStack Spacing="0">
+                        <MudText Typo="Typo.h3">1</MudText>
+                        <MudText Typo="Typo.body2" Class="mud-text-secondary">บริการกลางสำหรับ site metadata และ MudBlazor providers</MudText>
+                    </MudStack>
+                </MudStack>
+            </MudPaper>
+        </MudItem>
+
+        <MudItem xs="12" md="4">
+            <MudPaper Elevation="0" Outlined="true" Height="100%" Class="pa-6">
+                <MudText Typo="Typo.h6" Class="mb-3">Public journeys</MudText>
+                <MudList T="string" Dense="true">
+                    <MudListItem>landing page, marketing content, docs และ onboarding</MudListItem>
+                    <MudListItem>top app bar แบบ lightweight</MudListItem>
+                    <MudListItem>SEO head tags พร้อม social preview meta</MudListItem>
+                </MudList>
+            </MudPaper>
+        </MudItem>
+
+        <MudItem xs="12" md="4">
+            <MudPaper Elevation="0" Outlined="true" Height="100%" Class="pa-6">
+                <MudText Typo="Typo.h6" Class="mb-3">Admin operations</MudText>
+                <MudList T="string" Dense="true">
+                    <MudListItem>drawer navigation สำหรับงานหลังบ้าน</MudListItem>
+                    <MudListItem>shared visual language กับหน้า user</MudListItem>
+                    <MudListItem>MudBlazor snackbar พร้อมใช้จาก service registration กลาง</MudListItem>
+                </MudList>
+            </MudPaper>
+        </MudItem>
+
+        <MudItem xs="12" md="4">
+            <MudPaper Elevation="0" Outlined="true" Height="100%" Class="pa-6">
+                <MudText Typo="Typo.h6" Class="mb-3">Module-ready composition</MudText>
+                <MudList T="string" Dense="true">
+                    <MudListItem>`Nezaapp.Web` โหลด additional assemblies ของ module ได้แล้ว</MudListItem>
+                    <MudListItem>future module pages สามารถใช้ shared layouts เดิมได้ทันที</MudListItem>
+                    <MudListItem>theme และ metadata policy ไม่ต้องคัดลอกซ้ำในแต่ละ project</MudListItem>
+                </MudList>
+            </MudPaper>
+        </MudItem>
+    </MudGrid>
+</MudContainer>
+
+@code {
+    private string _structuredDataJson = string.Empty;
+
+    protected override void OnInitialized()
+    {
+        var siteRoot = Navigation.ToAbsoluteUri("/").ToString();
+        _structuredDataJson = JsonSerializer.Serialize(new
+        {
+            @context = "https://schema.org",
+            @type = "WebSite",
+            name = "Nezaapp",
+            url = siteRoot,
+            description = "Shared layout and SEO foundation for a modular Blazor WebAssembly frontend."
+        });
+    }
+}

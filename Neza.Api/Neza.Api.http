@@ -1,6 +1,23 @@
-@Neza.Api_HostAddress = http://localhost:5147
+@nezaApiHostAddress = http://localhost:5247
+@apiVersion = 1
+@userId = 00000000-0000-0000-0000-000000000000
 
-GET {{Neza.Api_HostAddress}}/weatherforecast/
+POST {{nezaApiHostAddress}}/api/v{{apiVersion}}/users
+Content-Type: application/json
+Accept: application/json
+
+{
+  "email": "tom@example.com",
+  "display_name": "Tom",
+  "bio": "Minimal API + Wolverine CQRS"
+}
+
+###
+
+GET {{nezaApiHostAddress}}/api/v{{apiVersion}}/users
 Accept: application/json
 
 ###
+
+GET {{nezaApiHostAddress}}/api/v{{apiVersion}}/users/{{userId}}
+Accept: application/json

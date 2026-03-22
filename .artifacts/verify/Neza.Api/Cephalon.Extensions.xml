@@ -1,0 +1,637 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>Cephalon.Extensions</name>
+    </assembly>
+    <members>
+        <member name="T:Cephalon.Extensions.AppDomainExtensions">
+            <summary>
+            AppDomain Extensions
+            </summary>
+        </member>
+        <member name="M:Cephalon.Extensions.AppDomainExtensions.GetAssemblyByName(System.AppDomain,System.String)">
+            <summary>
+            Get assembly from domain by name
+            </summary>
+            <param name="domain">AppDomain</param>
+            <param name="assemblyName">string</param>
+            <returns>Assembly</returns>
+        </member>
+        <member name="M:Cephalon.Extensions.AppDomainExtensions.GetAssembliesByName(System.AppDomain,System.String[])">
+            <summary>
+            Get array of assembly from string array
+            </summary>
+            <param name="domain">AppDomain</param>
+            <param name="assemblyName">string[]</param>
+            <returns>Assembly[]</returns>
+        </member>
+        <member name="M:Cephalon.Extensions.AppDomainExtensions.IsDesignMode(System.AppDomain)">
+            <summary>
+            Determines if the application is running in design mode or as part of a migration operation.
+            </summary>
+            <param name="domain">The AppDomain to check</param>
+            <returns>True if running in design mode or during migrations, otherwise false</returns>
+        </member>
+        <member name="T:Cephalon.Extensions.AppEnvironment">
+            <summary>
+            Provides methods and properties for managing application environment settings.
+            Optimized for fewer expensive reflection calls and safer, cached access to values.
+            </summary>
+        </member>
+        <member name="P:Cephalon.Extensions.AppEnvironment.EnvironmentName">
+            <summary>
+            Gets or sets the name of the current environment.
+            Setting to null will store an empty string.
+            </summary>
+        </member>
+        <member name="M:Cephalon.Extensions.AppEnvironment.Init(System.String)">
+            <summary>
+            Initialize or refresh the environment name using the specified key.
+            </summary>
+            <param name="key">The environment variable key. Defaults to "ASPNETCORE_ENVIRONMENT".</param>
+        </member>
+        <member name="M:Cephalon.Extensions.AppEnvironment.Reset">
+            <summary>
+            Resets the environment name to the value of the default environment key.
+            </summary>
+        </member>
+        <member name="M:Cephalon.Extensions.AppEnvironment.Get(System.String)">
+            <summary>
+            Gets the value of the specified environment variable.
+            This is a direct lookup (no caching) because environment variables can change
+            and are cheap to read. Use <see cref="M:Cephalon.Extensions.AppEnvironment.Init(System.String)"/> to cache the primary environment name.
+            </summary>
+        </member>
+        <member name="M:Cephalon.Extensions.AppEnvironment.GetShort(System.String)">
+            <summary>
+            Returns a short form of the environment (e.g. "Production" -> "PROD").
+            </summary>
+        </member>
+        <member name="P:Cephalon.Extensions.AppEnvironment.isProduction">
+            <summary>
+            Determines if the current environment is Production.
+            </summary>
+        </member>
+        <member name="P:Cephalon.Extensions.AppEnvironment.isDevelopment">
+            <summary>
+            Determines if the current environment is Development.
+            </summary>
+        </member>
+        <member name="P:Cephalon.Extensions.AppEnvironment.isStaging">
+            <summary>
+            Determines if the current environment is Staging.
+            </summary>
+        </member>
+        <member name="P:Cephalon.Extensions.AppEnvironment.isTest">
+            <summary>
+            Determines if the current environment is Test.
+            </summary>
+        </member>
+        <member name="P:Cephalon.Extensions.AppEnvironment.isLocal">
+            <summary>
+            Determines if the current environment is Local.
+            </summary>
+        </member>
+        <member name="P:Cephalon.Extensions.AppEnvironment.RootPath">
+            <summary>
+            Gets the root path of the current directory.
+            </summary>
+        </member>
+        <member name="P:Cephalon.Extensions.AppEnvironment.AssemblyEntry">
+            <summary>
+            Gets the assembly of the entry assembly. Cached after first resolution.
+            </summary>
+        </member>
+        <member name="P:Cephalon.Extensions.AppEnvironment.AssemblyExecution">
+            <summary>
+            Gets the assembly of the executing assembly.
+            </summary>
+        </member>
+        <member name="P:Cephalon.Extensions.AppEnvironment.AssemblyName">
+            <summary>
+            Gets the assembly name of the entry assembly.
+            </summary>
+        </member>
+        <member name="P:Cephalon.Extensions.AppEnvironment.AssemblyNameString">
+            <summary>
+            Cached assembly name string (or resolved from provided configuration).
+            </summary>
+        </member>
+        <member name="M:Cephalon.Extensions.AppEnvironment.GetAssemblyNameString(Microsoft.Extensions.Configuration.IConfiguration)">
+            <summary>
+            Gets assembly name string. If configuration provides an override it will be used.
+            </summary>
+        </member>
+        <member name="P:Cephalon.Extensions.AppEnvironment.Version">
+            <summary>
+            Gets the version of the entry assembly.
+            </summary>
+        </member>
+        <member name="P:Cephalon.Extensions.AppEnvironment.GetFileVersion">
+            <summary>
+            Gets the file version of the entry assembly.
+            </summary>
+        </member>
+        <member name="P:Cephalon.Extensions.AppEnvironment.GetInformationalVersion">
+            <summary>
+            Gets the informational version of the entry assembly.
+            </summary>
+        </member>
+        <member name="P:Cephalon.Extensions.AppEnvironment.CallingAssemblyName">
+            <summary>
+            Gets the name of the calling assembly.
+            Note: this is not cached because calling assembly can vary per-call.
+            </summary>
+        </member>
+        <member name="T:Cephalon.Extensions.Classes.ResultModelLocalizer">
+            <summary>
+            Non-generic static holder for IStringLocalizer to share across all ResultModel&lt;T&gt; instances.
+            </summary>
+        </member>
+        <member name="M:Cephalon.Extensions.Models.ResultModel.Ok``1(``0,System.String,System.String)">
+            <summary>
+            Create a successful ResultModel with HTTP 200 by default.
+            </summary>
+        </member>
+        <member name="M:Cephalon.Extensions.Models.ResultModel.Obj(System.Object,System.Int32,System.String,System.String)">
+            <summary>
+            Helper to create ResultModel without generic parameter (object).
+            </summary>
+        </member>
+        <member name="T:Cephalon.Extensions.Models.PaginatedModel`1">
+            <summary>
+            Represents a paginated payload returned by collection endpoints.
+            </summary>
+        </member>
+        <member name="P:Cephalon.Extensions.Models.PaginatedModel`1.total_items">
+            <summary>
+            Gets or sets the total number of items before paging.
+            </summary>
+        </member>
+        <member name="P:Cephalon.Extensions.Models.PaginatedModel`1.page_no">
+            <summary>
+            Gets or sets the current page number.
+            </summary>
+        </member>
+        <member name="P:Cephalon.Extensions.Models.PaginatedModel`1.page_size">
+            <summary>
+            Gets or sets the current page size.
+            </summary>
+        </member>
+        <member name="P:Cephalon.Extensions.Models.PaginatedModel`1.list">
+            <summary>
+            Gets or sets the current page items.
+            </summary>
+        </member>
+        <member name="P:Cephalon.Extensions.Models.PaginatedModel`1.total_pages">
+            <summary>
+            Gets or sets the total number of pages.
+            </summary>
+        </member>
+        <member name="P:Cephalon.Extensions.Models.PaginatedModel`1.has_previous">
+            <summary>
+            Gets or sets a value indicating whether a previous page exists.
+            </summary>
+        </member>
+        <member name="P:Cephalon.Extensions.Models.PaginatedModel`1.has_next">
+            <summary>
+            Gets or sets a value indicating whether a next page exists.
+            </summary>
+        </member>
+        <member name="P:Cephalon.Extensions.Models.PaginatedModel`1.next_page">
+            <summary>
+            Gets or sets the next page number.
+            </summary>
+        </member>
+        <member name="P:Cephalon.Extensions.Models.PaginatedModel`1.previous_page">
+            <summary>
+            Gets or sets the previous page number.
+            </summary>
+        </member>
+        <member name="T:Cephalon.Extensions.Models.PaginatedResult`1">
+            <summary>
+            Represents a paginated result set.
+            </summary>
+        </member>
+        <member name="T:Cephalon.Extensions.Models.PaginatedResultBase`1">
+            <summary>
+            Provides common calculation helpers for paginated payloads.
+            </summary>
+        </member>
+        <member name="T:Cephalon.Extensions.Models.ResultModel`1">
+            <summary>
+            Represents the standard API response envelope returned to clients.
+            </summary>
+        </member>
+        <member name="P:Cephalon.Extensions.Models.ResultModel`1.data">
+            <summary>
+            Gets or sets the payload returned to the client.
+            </summary>
+        </member>
+        <member name="P:Cephalon.Extensions.Models.ResultModel`1.status_code">
+            <summary>
+            Gets or sets the HTTP status code represented by this response payload.
+            </summary>
+        </member>
+        <member name="P:Cephalon.Extensions.Models.ResultModel`1.message">
+            <summary>
+            Gets or sets the user-facing message for the current response.
+            </summary>
+        </member>
+        <member name="P:Cephalon.Extensions.Models.ResultModel`1.title">
+            <summary>
+            Gets or sets the short title describing the current response outcome.
+            </summary>
+        </member>
+        <member name="P:Cephalon.Extensions.Models.ResultModel`1.trace_id">
+            <summary>
+            Gets or sets the trace identifier used to correlate the response with logs and telemetry.
+            </summary>
+        </member>
+        <member name="P:Cephalon.Extensions.Models.ResultModel`1.errors">
+            <summary>
+            Gets or sets validation or business errors for non-success responses.
+            </summary>
+        </member>
+        <member name="T:Cephalon.Extensions.Models.ResultModelMetadata`2">
+            <summary>
+            Represents a standard API response envelope that also carries metadata.
+            </summary>
+        </member>
+        <member name="P:Cephalon.Extensions.Models.ResultModelMetadata`2.metadata">
+            <summary>
+            Gets or sets additional metadata associated with the response payload.
+            </summary>
+        </member>
+        <member name="T:Cephalon.Extensions.Models.Settings.LocalizationSettings">
+            <summary>
+            Configuration settings for localization resource discovery.
+            </summary>
+        </member>
+        <member name="P:Cephalon.Extensions.Models.Settings.LocalizationSettings.IncludeAssemblies">
+            <summary>
+            List of assembly name patterns to include in resource discovery.
+            Supports wildcards (*). If empty or null, all assemblies are scanned.
+            </summary>
+            <example>["Neza.*", "Cephalon.*", "MyApp"]</example>
+        </member>
+        <member name="P:Cephalon.Extensions.Models.Settings.LocalizationSettings.ExcludeAssemblies">
+            <summary>
+            List of assembly name patterns to exclude from resource discovery.
+            Supports wildcards (*). Takes precedence over IncludeAssemblies.
+            </summary>
+            <example>["System.*", "Microsoft.*"]</example>
+        </member>
+        <member name="P:Cephalon.Extensions.Models.Settings.LocalizationSettings.AutoDiscovery">
+            <summary>
+            Whether to enable automatic resource discovery.
+            Default is true.
+            </summary>
+        </member>
+        <member name="P:Cephalon.Extensions.Models.Settings.LocalizationSettings.IncludeSystemAssemblies">
+            <summary>
+            Whether to include system assemblies in discovery.
+            Default is false.
+            </summary>
+        </member>
+        <member name="T:Cephalon.Extensions.Models.SieveModel">
+            <summary>
+            Represents a query model for filtering, sorting, searching, and paging collection endpoints.
+            </summary>
+        </member>
+        <member name="P:Cephalon.Extensions.Models.SieveModel.page">
+            <summary>
+            Gets or sets the 1-based page number.
+            </summary>
+        </member>
+        <member name="P:Cephalon.Extensions.Models.SieveModel.page_size">
+            <summary>
+            Gets or sets the page size.
+            </summary>
+        </member>
+        <member name="P:Cephalon.Extensions.Models.SieveModel.filters">
+            <summary>
+            Gets or sets the filter expression.
+            </summary>
+        </member>
+        <member name="P:Cephalon.Extensions.Models.SieveModel.sorts">
+            <summary>
+            Gets or sets the sort expression.
+            </summary>
+        </member>
+        <member name="P:Cephalon.Extensions.Models.SieveModel.search">
+            <summary>
+            Gets or sets a free-text search term.
+            </summary>
+        </member>
+        <member name="M:Cephalon.Extensions.Models.SieveModel.Normalize(System.Int32,System.Int32)">
+            <summary>
+            Normalizes paging values to safe defaults.
+            </summary>
+        </member>
+        <member name="M:Cephalon.Extensions.Factory.ResultMetadataFactory.Ok``2(``0,``1,System.String,System.String)">
+            <summary>
+            Create a successful ResultModelMetadata with HTTP 200 by default.
+            </summary>
+        </member>
+        <member name="M:Cephalon.Extensions.Factory.ResultMetadataFactory.Created``2(``0,``1,System.String,System.String)">
+            <summary>
+            Create a successful ResultModelMetadata with HTTP 201 Created status.
+            </summary>
+        </member>
+        <member name="M:Cephalon.Extensions.Factory.ResultMetadataFactory.FromStatus``2(``0,``1,System.Int32,System.String,System.String)">
+            <summary>
+            Create a ResultModelMetadata with custom status code.
+            </summary>
+        </member>
+        <member name="M:Cephalon.Extensions.Factory.ResultMetadataFactory.Fail``2(System.String,``1,System.Int32,System.Collections.Generic.IEnumerable{Cephalon.Extensions.Models.Error},System.String)">
+            <summary>
+            Create a failed ResultModelMetadata with required metadata.
+            </summary>
+        </member>
+        <member name="M:Cephalon.Extensions.Factory.ResultMetadataFactory.FromValidation``2(FluentValidation.ValidationException,``1,System.Int32)">
+            <summary>
+            Create a failed ResultModelMetadata from validation exception with required metadata.
+            </summary>
+        </member>
+        <member name="M:Cephalon.Extensions.Factory.ResultMetadataFactory.FromValidation``2(FluentValidation.ValidationException,``1,System.String,System.String,System.Int32)">
+            <summary>
+            Create a failed ResultModelMetadata from validation exception with custom title and message.
+            </summary>
+        </member>
+        <member name="M:Cephalon.Extensions.Factory.ResultMetadataFactory.FromException``2(System.Exception,``1,System.Int32,System.Boolean)">
+            <summary>
+            Create a failed ResultModelMetadata from exception with required metadata.
+            </summary>
+        </member>
+        <member name="M:Cephalon.Extensions.Factory.ResultMetadataFactory.Obj``2(``0,``1,System.Int32,System.String,System.String)">
+            <summary>
+            Helper to create ResultModelMetadata with custom type and metadata.
+            </summary>
+        </member>
+        <member name="M:Cephalon.Extensions.Factory.ResultMetadataFactory.ToMetadata``2(Cephalon.Extensions.Models.ResultModel{``0},``1)">
+            <summary>
+            Convert ResultModel to ResultModelMetadata with metadata.
+            </summary>
+        </member>
+        <member name="M:Cephalon.Extensions.Factory.ResultMetadataFactory.WithMetadata``2(Cephalon.Extensions.Models.ResultModel{``0},``1)">
+            <summary>
+            Extension method to add metadata to existing ResultModel.
+            </summary>
+        </member>
+        <member name="T:Cephalon.Extensions.Helpers.HttpStatusCodeHelper">
+            <summary>
+            Provides helper methods for getting localized titles and messages for HTTP status codes.
+            </summary>
+        </member>
+        <member name="M:Cephalon.Extensions.Helpers.HttpStatusCodeHelper.ConfigureLocalizationService(Cephalon.Extensions.Services.ILocalizationService)">
+            <summary>
+            Configure the static localization service used for localized messages.
+            Must be called during application startup.
+            </summary>
+        </member>
+        <member name="M:Cephalon.Extensions.Helpers.HttpStatusCodeHelper.GetTitleAndMessage(System.Int32)">
+            <summary>
+            Gets the localized or fallback title and message for the specified HTTP status code.
+            </summary>
+        </member>
+        <member name="M:Cephalon.Extensions.Helpers.HttpStatusCodeHelper.GetResourceKeys(System.Int32)">
+            <summary>
+            Gets the resource keys for the specified HTTP status code.
+            </summary>
+        </member>
+        <member name="M:Cephalon.Extensions.Helpers.HttpStatusCodeHelper.GetFallbackTitleAndMessage(System.Int32)">
+            <summary>
+            Gets the fallback (non-localized) title and message for the specified HTTP status code.
+            </summary>
+        </member>
+        <member name="T:Cephalon.Extensions.PathExtensions">
+            <summary>
+            Provides extension methods for working with file paths or endpoints.
+            </summary>
+        </member>
+        <member name="M:Cephalon.Extensions.PathExtensions.IsIncludedPaths(System.String,System.Collections.Generic.IEnumerable{System.String})">
+            <summary>
+            Checks if the given path is included in the provided list of paths.
+            </summary>
+            <param name="path">The path to check.</param>
+            <param name="includePaths">The list of paths to check against.</param>
+            <returns>
+            True if the path is included in the list of paths; otherwise, false.
+            </returns>
+            <remarks>
+            This method supports wildcard patterns:
+            - "/*." for file extensions (e.g., "/*.png")
+            - "*keyword*" for contains (e.g., "*abc*def*")
+            - "*keyword" for ends with (e.g., "*abc")
+            - "keyword*" for starts with (e.g., "abc*")
+            - "keyword" for exact match (e.g., "abc")
+            - "keyword/" for starts with (e.g., "abc/")
+            - "keyword\" for starts with (e.g., "abc\")
+            </remarks>
+        </member>
+        <member name="T:Cephalon.Extensions.Resources.Response">
+            <summary>
+              A strongly-typed resource class, for looking up localized strings, etc.
+            </summary>
+        </member>
+        <member name="P:Cephalon.Extensions.Resources.Response.ResourceManager">
+            <summary>
+              Returns the cached ResourceManager instance used by this class.
+            </summary>
+        </member>
+        <member name="P:Cephalon.Extensions.Resources.Response.Culture">
+            <summary>
+              Overrides the current thread's CurrentUICulture property for all
+              resource lookups using this strongly typed resource class.
+            </summary>
+        </member>
+        <member name="P:Cephalon.Extensions.Resources.Response.Response_BadRequest_Message">
+            <summary>
+              Looks up a localized string similar to The request is invalid.
+            </summary>
+        </member>
+        <member name="P:Cephalon.Extensions.Resources.Response.Response_BadRequest_Title">
+            <summary>
+              Looks up a localized string similar to Bad Request.
+            </summary>
+        </member>
+        <member name="P:Cephalon.Extensions.Resources.Response.Response_Error_Message">
+            <summary>
+              Looks up a localized string similar to An error occurred.
+            </summary>
+        </member>
+        <member name="P:Cephalon.Extensions.Resources.Response.Response_Error_Title">
+            <summary>
+              Looks up a localized string similar to Error.
+            </summary>
+        </member>
+        <member name="P:Cephalon.Extensions.Resources.Response.Response_NotFound_Message">
+            <summary>
+              Looks up a localized string similar to The requested resource was not found.
+            </summary>
+        </member>
+        <member name="P:Cephalon.Extensions.Resources.Response.Response_NotFound_Title">
+            <summary>
+              Looks up a localized string similar to Not Found.
+            </summary>
+        </member>
+        <member name="P:Cephalon.Extensions.Resources.Response.Response_Success_Message">
+            <summary>
+              Looks up a localized string similar to Operation completed successfully.
+            </summary>
+        </member>
+        <member name="P:Cephalon.Extensions.Resources.Response.Response_Success_Title">
+            <summary>
+              Looks up a localized string similar to Success.
+            </summary>
+        </member>
+        <member name="P:Cephalon.Extensions.Resources.Response.Response_Unauthorized_Message">
+            <summary>
+              Looks up a localized string similar to Authentication required.
+            </summary>
+        </member>
+        <member name="P:Cephalon.Extensions.Resources.Response.Response_Unauthorized_Title">
+            <summary>
+              Looks up a localized string similar to Unauthorized.
+            </summary>
+        </member>
+        <member name="P:Cephalon.Extensions.Resources.Response.Response_ValidationFailed_Message">
+            <summary>
+              Looks up a localized string similar to One or more validation errors occurred.
+            </summary>
+        </member>
+        <member name="P:Cephalon.Extensions.Resources.Response.Response_ValidationFailed_Title">
+            <summary>
+              Looks up a localized string similar to Validation Failed.
+            </summary>
+        </member>
+        <member name="T:Cephalon.Extensions.Services.ILocalizationService">
+            <summary>
+            Provides localization services for retrieving localized strings.
+            </summary>
+        </member>
+        <member name="P:Cephalon.Extensions.Services.ILocalizationService.Localizer">
+            <summary>
+            Gets the default <see cref="T:Microsoft.Extensions.Localization.IStringLocalizer"/> instance.
+            </summary>
+        </member>
+        <member name="M:Cephalon.Extensions.Services.ILocalizationService.GetString(System.String)">
+            <summary>
+            Gets a localized string for the specified key.
+            </summary>
+            <param name="key">The resource key.</param>
+            <returns>The localized string.</returns>
+        </member>
+        <member name="M:Cephalon.Extensions.Services.ILocalizationService.GetString(System.String,System.Object[])">
+            <summary>
+            Gets a formatted localized string for the specified key and arguments.
+            </summary>
+            <param name="key">The resource key.</param>
+            <param name="arguments">Arguments to format the string.</param>
+            <returns>The formatted localized string.</returns>
+        </member>
+        <member name="M:Cephalon.Extensions.Services.ILocalizationService.GetDefaultString(System.String,System.String)">
+            <summary>
+            Retrieves the string value associated with the specified key, or returns a default value if the key is not found.
+            </summary>
+            <param name="key">The key to locate the string value. Cannot be null or empty.</param>
+            <param name="defaultString">The value to return if the specified key does not exist. Can be null.</param>
+            <returns>The string value associated with the specified key, or the value of <paramref name="defaultString"/> if the key is not found.</returns>
+        </member>
+        <member name="M:Cephalon.Extensions.Services.ILocalizationService.GetDefaultString(System.String,System.String,System.Object[])">
+            <summary>
+            Gets a formatted localized string with default fallback.
+            </summary>
+            <param name="key">The resource key.</param>
+            <param name="defaultString">Default value if resource not found.</param>
+            <param name="arguments">Arguments to format the string.</param>
+            <returns>The formatted localized string.</returns>
+        </member>
+        <member name="M:Cephalon.Extensions.Services.ILocalizationService.GetLocalizer(System.Type)">
+            <summary>
+            Gets an <see cref="T:Microsoft.Extensions.Localization.IStringLocalizer"/> for the specified resource source.
+            </summary>
+            <param name="resourceSource">The resource source type.</param>
+            <returns>An <see cref="T:Microsoft.Extensions.Localization.IStringLocalizer"/> instance.</returns>
+        </member>
+        <member name="M:Cephalon.Extensions.Services.ILocalizationService.RegisterLocalizer(Microsoft.Extensions.Localization.IStringLocalizer,System.Int32)">
+            <summary>
+            Registers an IStringLocalizer instance with a priority for localization override.
+            Higher priority localizers are checked first. Top-level projects should have higher priority.
+            </summary>
+            <param name="localizer">The localizer instance to register.</param>
+            <param name="priority">Priority level (higher values = higher priority). Default is 0.</param>
+        </member>
+        <member name="P:Cephalon.Extensions.Services.LocalizationService.Localizer">
+            <summary>
+            Gets the default localizer (non-generic).
+            </summary>
+        </member>
+        <member name="M:Cephalon.Extensions.Services.LocalizationService.RegisterLocalizer(Microsoft.Extensions.Localization.IStringLocalizer,System.Int32)">
+            <summary>
+            Registers a localizer with specified priority.
+            Higher priority localizers are checked first when resolving resource keys.
+            </summary>
+        </member>
+        <member name="M:Cephalon.Extensions.Services.MiddlewareRegistration.ClearLocalizationCache">
+            <summary>
+            Clears the cached localizers. Useful for testing or when resources are updated at runtime.
+            </summary>
+        </member>
+        <member name="M:Cephalon.Extensions.Services.MiddlewareRegistration.DiscoverResourceLocalizers(Microsoft.Extensions.Localization.IStringLocalizerFactory,Cephalon.Extensions.Models.Settings.LocalizationSettings)">
+            <summary>
+            Discovers all resource localizers from loaded assemblies and assigns priority based on dependency hierarchy.
+            Top-level projects (like entry assembly) get highest priority.
+            </summary>
+        </member>
+        <member name="M:Cephalon.Extensions.Services.MiddlewareRegistration.HasEmbeddedResources(System.Reflection.Assembly)">
+            <summary>
+            Checks if an assembly contains any embedded .resources files.
+            This helps filter out assemblies without localization resources early.
+            </summary>
+        </member>
+        <member name="M:Cephalon.Extensions.Services.MiddlewareRegistration.ShouldIncludeAssembly(System.Reflection.Assembly,Cephalon.Extensions.Models.Settings.LocalizationSettings)">
+            <summary>
+            Determines whether an assembly should be included in resource discovery based on settings.
+            </summary>
+        </member>
+        <member name="M:Cephalon.Extensions.Services.MiddlewareRegistration.IsSystemAssembly(System.String)">
+            <summary>
+            Checks if an assembly name is a system assembly.
+            </summary>
+        </member>
+        <member name="M:Cephalon.Extensions.Services.MiddlewareRegistration.DiscoverResourcePatternsFromAssembly(System.Reflection.Assembly)">
+            <summary>
+            Discovers resource patterns from assembly's embedded resources.
+            Looks for .resources files that match "Resources.*" pattern.
+            </summary>
+        </member>
+        <member name="M:Cephalon.Extensions.Services.MiddlewareRegistration.CalculateDependencyDepths(System.Collections.Generic.List{System.Reflection.Assembly},System.Reflection.Assembly)">
+            <summary>
+            Calculate dependency depth for each assembly.
+            Entry assembly = highest depth (1000), direct dependencies = 900, their dependencies = 800, etc.
+            </summary>
+        </member>
+        <member name="T:Cephalon.Extensions.SieveAttribute">
+            <summary>
+            Marks a model property as filterable and/or sortable by sieve-style query operations.
+            </summary>
+        </member>
+        <member name="P:Cephalon.Extensions.SieveAttribute.Name">
+            <summary>
+            Gets or sets the external query name used by clients. When omitted, the property name is used.
+            </summary>
+        </member>
+        <member name="P:Cephalon.Extensions.SieveAttribute.CanFilter">
+            <summary>
+            Gets or sets a value indicating whether the property can be used in filters.
+            </summary>
+        </member>
+        <member name="P:Cephalon.Extensions.SieveAttribute.CanSort">
+            <summary>
+            Gets or sets a value indicating whether the property can be used in sorts.
+            </summary>
+        </member>
+    </members>
+</doc>

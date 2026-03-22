@@ -1,0 +1,65 @@
+@page "/users/component1"
+@using Microsoft.AspNetCore.Components.Forms
+@using MudBlazor
+@inherits UserCreateForm
+
+<MudContainer MaxWidth="MaxWidth.Large" Class="py-6">
+    <MudStack Spacing="4">
+        <MudPaper Class="pa-6">
+            <MudStack Spacing="3">
+                <MudChip T="string" Color="Color.Primary" Variant="Variant.Filled">Form Base Demo</MudChip>
+                <MudText Typo="Typo.h4">Create User</MudText>
+                <MudText Typo="Typo.body2">
+                    หน้านี้ใช้ `FormBase&lt;TModel, TResponse, TApi&gt;` และ `DataGridBase&lt;TModel, TGrid, TApi&gt;`
+                    จาก `Nezaapp.Shared` เป็นฐานกลาง เพื่อให้ form และ grid ใช้ pattern เดียวกันทั้งแอป
+                </MudText>
+
+                <EditForm EditContext="@EditContext" OnSubmit="SubmitFormAsync">
+                    <DataAnnotationsValidator />
+
+                    <MudStack Spacing="2">
+                        <ValidationSummary />
+
+                        <MudTextField @bind-Value="Model.email"
+                                      For="@(() => Model.email)"
+                                      Label="Email"
+                                      Variant="Variant.Outlined"
+                                      Immediate="true"
+                                      FullWidth="true" />
+
+                        <MudTextField @bind-Value="Model.display_name"
+                                      For="@(() => Model.display_name)"
+                                      Label="Display name"
+                                      Variant="Variant.Outlined"
+                                      Immediate="true"
+                                      FullWidth="true" />
+
+                        <MudTextField @bind-Value="Model.bio"
+                                      For="@(() => Model.bio)"
+                                      Label="Bio"
+                                      Variant="Variant.Outlined"
+                                      Lines="4"
+                                      FullWidth="true" />
+
+                        <MudStack Row="true" Spacing="2" Wrap="Wrap.Wrap">
+                            <MudButton ButtonType="ButtonType.Submit"
+                                       Variant="Variant.Filled"
+                                       Color="Color.Primary"
+                                       Disabled="@Disabled">
+                                @(IsSubmitting || Loading ? "Saving..." : "Create user")
+                            </MudButton>
+                            <MudButton OnClick="ResetFormAsync"
+                                       Variant="Variant.Text"
+                                       Color="Color.Secondary"
+                                       Disabled="@(Loading || IsSubmitting)">
+                                Reset
+                            </MudButton>
+                        </MudStack>
+                    </MudStack>
+                </EditForm>
+            </MudStack>
+        </MudPaper>
+
+        <UsersGrid @ref="_usersGrid" />
+    </MudStack>
+</MudContainer>

@@ -1,0 +1,24 @@
+{
+  "Outbox": {
+    "Enabled": true,
+    "Provider": "EfCoreSeparateDb",
+    "ConnectionStringName": "OutboxDb",
+    "BatchSize": 100,
+    "MaxConcurrentPublishes": 4,
+    "EmptyBatchDelayMs": 250,
+    "FailureDelayMs": 5000,
+    "EnableProcessedMessageCleanup": true,
+    "ProcessedMessageRetentionHours": 168,
+    "CleanupIntervalMs": 300000,
+    "CleanupBatchSize": 1000,
+    "CleanupMaxBatchesPerIteration": 10,
+    "ThrowOnPostCommitFailure": false,
+    "Redis": {
+      "StreamKey": "outbox:stream",
+      "ConsumerGroup": "outbox-group",
+      "ConsumerName": "neza-api",
+      "AppendInstanceIdToConsumerName": true,
+      "KeyPrefix": "cephalon:"
+    }
+  }
+}

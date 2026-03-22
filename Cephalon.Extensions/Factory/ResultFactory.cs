@@ -34,7 +34,7 @@ public static class ResultModel
             status_code = statusCode,
             message = message,
             title = title,
-            Errors = errors?.ToList() ?? new List<Error>()
+            errors = errors?.ToList() ?? new List<Error>()
         };
     }
 
@@ -48,7 +48,7 @@ public static class ResultModel
         {
             status_code = statusCode,
             message = "Validation failed",
-            Errors = list
+            errors = list
         };
     }
 

@@ -1,89 +1,160 @@
-﻿using Cephalon.Core.Behaviors;
 using Cephalon.Core.Contracts;
 using Cephalon.Core.Infrastructures;
 using Cephalon.Core.Interfaces;
+using Cephalon.Extensions;
+using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
-using System.Data;
+using Microsoft.EntityFrameworkCore.Storage;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
+using System.Diagnostics;
 using System.Text.Json;
 using Wolverine;
-using Wolverine.Middleware;
-using Wolverine.Runtime;
 
 namespace Cephalon.Core.Middleware;
 
-public class EfTxOutboxMiddleware
+public sealed class EfTxOutboxMiddleware
 {
-    public async Task FinallyAsync(
-        WriteDbContext writeDb,
-        IOutboxCollector collector,
-        IOutboxStore store,
-        Envelope envelope,              // ของ Wolverine
+    public static async Task<TransactionExecutionState> BeforeAsync(
+        Envelope envelope,
+        IServiceProvider services,
+        IMessageTransactionSettingsResolver settingsResolver,
         CancellationToken ct)
     {
-        // NOTE: FinallyAsync จะถูกเรียกใน finally หลัง handler
-        // เราจะทำ commit/rollback ด้วย pattern ที่ชัดเจนกว่าโดยใช้ Before/Finally คู่กัน
+        ArgumentNullException.ThrowIfNull(envelope.Message);
+
+        var settings = settingsResolver.Resolve(envelope.Message);
+        var writeDb = services.GetRequiredService<WriteDbContext>();
+        var transaction = await writeDb.Database.BeginTransactionAsync(settings.IsolationLevel, ct);
+
+        return new TransactionExecutionState(writeDb, transaction, settings.UseOutbox);
     }
 
-    public static async Task<(IsolationLevel, bool)> BeforeAsync(Envelope envelope)
-    {
-        var msgType = envelope.Message?.GetType();
-        var attr = msgType?.GetCustomAttributes(typeof(TransactionalAttribute), true)
-                          .Cast<TransactionalAttribute>()
-                          .FirstOrDefault();
-
-        var iso = attr?.IsolationLevel ?? IsolationLevel.ReadCommitted;
-        var forceOutbox = attr?.UseOutbox ?? false;
-
-        return (iso, forceOutbox);
-    }
-
-    // ใช้ state จาก BeforeAsync
-    public static async Task FinallyAsync(
-        (IsolationLevel iso, bool forceOutbox) state,
-        WriteDbContext writeDb,
+    public static async Task AfterAsync(
+        TransactionExecutionState state,
         IOutboxCollector collector,
-        IOutboxStore store,
+        IServiceProvider services,
         Envelope envelope,
         CancellationToken ct)
     {
-        // ครอบ transaction เฉพาะ WriteDb
-        await using var tx = await writeDb.Database.BeginTransactionAsync(state.iso, ct);
+        await state.WriteDb.SaveChangesAsync(ct);
+
+        var deferredOutbox = await PersistOutboxAsync(
+            state.ForceOutbox,
+            state.WriteDb,
+            collector,
+            services,
+            envelope,
+            ct);
+
+        await state.Transaction.CommitAsync(ct);
+        state.IsCompleted = true;
+
+        if (deferredOutbox.Count == 0)
+            return;
+
+        var outboxStore = services.GetRequiredService<IOutboxStore>();
+        var outboxOptions = services.GetRequiredService<IOptions<OutboxOptions>>().Value;
+        var logger = services.GetRequiredService<ILogger<EfTxOutboxMiddleware>>();
 
         try
         {
-            // handler ถูกเรียกไปแล้วโดย Wolverine
-            // ตอนนี้ค่อย save + outbox + commit
-            await writeDb.SaveChangesAsync(ct);
-
-            var pending = collector.DequeueAll();
-            if (pending.Count > 0)
-            {
-                var selected = state.forceOutbox
-                    ? pending
-                    : pending.Where(x => x is IOutboxMessage).ToList();
-
-                if (selected.Count > 0)
-                {
-                    var envs = selected.Select(e => new OutboxEnvelope(
-                        Id: Guid.NewGuid(),
-                        OccurredAt: DateTimeOffset.UtcNow,
-                        Type: e.GetType().FullName ?? e.GetType().Name,
-                        Payload: JsonSerializer.Serialize(e),
-                        CorrelationId: envelope.CorrelationId,
-                        TenantId: envelope.Headers.TryGetValue("tenant-id", out var t) ? t : null
-                    )).ToList();
-
-                    await store.EnqueueAsync(envs, ct);
-                }
-            }
-
-            await writeDb.SaveChangesAsync(ct); // สำหรับ EF store (same db) จะยังอยู่ใน tx เดียวกัน
-            await tx.CommitAsync(ct);
+            await outboxStore.EnqueueAsync(deferredOutbox, ct);
         }
-        catch
+        catch (Exception ex)
         {
-            await tx.RollbackAsync(ct);
-            throw;
+            logger.LogError(
+                ex,
+                "Unable to persist {Count} outbox message(s) after the write transaction committed.",
+                deferredOutbox.Count);
+
+            if (outboxOptions.ThrowOnPostCommitFailure)
+                throw;
         }
+    }
+
+    public static async Task FinallyAsync(
+        TransactionExecutionState state,
+        IOutboxCollector collector,
+        CancellationToken ct)
+    {
+        try
+        {
+            if (!state.IsCompleted)
+            {
+                collector.DequeueAll();
+                state.WriteDb.ChangeTracker.Clear();
+                await state.Transaction.RollbackAsync(ct);
+            }
+        }
+        finally
+        {
+            await state.Transaction.DisposeAsync();
+        }
+    }
+
+    private static async Task<IReadOnlyList<OutboxEnvelope>> PersistOutboxAsync(
+        bool forceOutbox,
+        WriteDbContext writeDb,
+        IOutboxCollector collector,
+        IServiceProvider services,
+        Envelope envelope,
+        CancellationToken ct)
+    {
+        var pending = collector.DequeueAll();
+        if (pending.Count == 0)
+            return Array.Empty<OutboxEnvelope>();
+
+        var outboxOptions = services.GetRequiredService<IOptions<OutboxOptions>>().Value;
+        var outboxStore = services.GetService<IOutboxStore>();
+        if (!outboxOptions.Enabled || outboxStore is null)
+            return Array.Empty<OutboxEnvelope>();
+
+        var selected = forceOutbox
+            ? pending
+            : pending.Where(message => message is IOutboxMessage).ToArray();
+
+        if (selected.Count == 0)
+            return Array.Empty<OutboxEnvelope>();
+
+        var httpContextAccessor = services.GetRequiredService<IHttpContextAccessor>();
+        var tenantContextAccessor = services.GetService<ITenantContextAccessor>();
+        var httpContext = httpContextAccessor.HttpContext;
+        var tenantId = envelope.Headers.TryGetValue("tenant-id", out var tenantHeader)
+            ? tenantHeader
+            : httpContext?.Request.Headers["tenant-id"].FirstOrDefault()
+                ?? tenantContextAccessor?.Current.tenant_id?.ToString();
+        var correlationId = !string.IsNullOrWhiteSpace(envelope.CorrelationId)
+            ? envelope.CorrelationId
+            : Activity.Current?.TraceId.ToString() ?? httpContext?.TraceIdentifier;
+
+        var envelopes = selected.Select(message => new OutboxEnvelope(
+            Id: GuidGenerator.NewGuid(),
+            OccurredAt: DateTimeOffset.UtcNow,
+            Type: message.GetType().FullName ?? message.GetType().Name,
+            Payload: JsonSerializer.Serialize(message),
+            CorrelationId: correlationId,
+            TenantId: tenantId)).ToArray();
+
+        if (outboxStore.CommitMode == OutboxCommitMode.WithinWriteTransaction)
+        {
+            await outboxStore.EnqueueAsync(envelopes, ct);
+            await writeDb.SaveChangesAsync(ct);
+            return Array.Empty<OutboxEnvelope>();
+        }
+
+        return envelopes;
+    }
+
+    public sealed class TransactionExecutionState(
+        WriteDbContext writeDb,
+        IDbContextTransaction transaction,
+        bool forceOutbox)
+    {
+        public WriteDbContext WriteDb { get; } = writeDb;
+        public IDbContextTransaction Transaction { get; } = transaction;
+        public bool ForceOutbox { get; } = forceOutbox;
+        public bool IsCompleted { get; set; }
     }
 }

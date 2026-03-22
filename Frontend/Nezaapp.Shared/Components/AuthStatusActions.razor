@@ -1,0 +1,36 @@
+@inject INezaappAuthenticationService AuthenticationService
+@inject NavigationManager Navigation
+
+<AuthorizeView>
+    <Authorized>
+        <MudMenu Dense="true"
+                 Color="Color.Inherit"
+                 Variant="Variant.Text"
+                 StartIcon="@Icons.Material.Filled.AccountCircle"
+                 Label="@DisplayName">
+            <MudMenuItem Disabled="true" Icon="@Icons.Material.Filled.Badge">@DisplayName</MudMenuItem>
+            <MudMenuItem Href="/workspace" Icon="@Icons.Material.Filled.SpaceDashboard">Workspace</MudMenuItem>
+            @if (AuthenticationService.HasRole("admin"))
+            {
+                <MudMenuItem Href="/admin" Icon="@Icons.Material.Filled.AdminPanelSettings">Admin</MudMenuItem>
+            }
+            <MudMenuItem OnClick="HandleLogoutAsync" Icon="@Icons.Material.Filled.Logout">Logout</MudMenuItem>
+        </MudMenu>
+    </Authorized>
+    <NotAuthorized>
+        <MudButton Variant="Variant.Filled" Color="Color.Secondary" Href="/sign-in">Sign in</MudButton>
+    </NotAuthorized>
+</AuthorizeView>
+
+@code {
+    private string DisplayName
+        => AuthenticationService.CurrentSession?.user?.display_name
+            ?? AuthenticationService.CurrentSession?.user?.user_name
+            ?? "Account";
+
+    private async Task HandleLogoutAsync()
+    {
+        await AuthenticationService.LogoutAsync(revoke_server_session: true, navigate_to_sign_in: false);
+        Navigation.NavigateTo("/", replace: true);
+    }
+}

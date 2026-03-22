@@ -245,13 +245,16 @@ public sealed class XmlCommentsDocumentTransformer : IOpenApiDocumentTransformer
                     string? operationId = operation.OperationId;
                     var tag = operation.Tags?.FirstOrDefault()?.Name;
 
-                    // Build flexible candidate tokens
+                    // Build flexible action candidates from the operation id.
                     var candidates = new List<string>();
+                    var typeCandidates = new List<string>();
 
-                    if (!string.IsNullOrEmpty(tag))
+                    if (!string.IsNullOrWhiteSpace(tag))
                     {
-                        candidates.Add(tag); // e.g. "WeatherForecast"
-                        candidates.Add(tag + "Controller"); // e.g. "WeatherForecastController"
+                        typeCandidates.Add(tag);
+                        typeCandidates.Add(tag + "Endpoints");
+                        typeCandidates.Add(tag + "Endpoint");
+                        typeCandidates.Add(tag + "Controller");
                     }
 
                     if (!string.IsNullOrEmpty(operationId))
@@ -278,28 +281,63 @@ public sealed class XmlCommentsDocumentTransformer : IOpenApiDocumentTransformer
                         // also add last token when OperationId contains dots or underscores
                         var last = operationId.Split(new[] { '.', '_' }, StringSplitOptions.RemoveEmptyEntries).LastOrDefault();
                         if (!string.IsNullOrEmpty(last)) candidates.Add(last);
+
+                        foreach (var token in operationId.Split(new[] { '.', '_' }, StringSplitOptions.RemoveEmptyEntries))
+                        {
+                            if (string.IsNullOrWhiteSpace(token))
+                                continue;
+
+                            if (token.Length > 1 &&
+                                (token[0] == 'v' || token[0] == 'V') &&
+                                int.TryParse(token[1..], out _))
+                            {
+                                continue;
+                            }
+
+                            candidates.Add(token);
+                        }
+                    }
+
+                    foreach (var candidate in candidates.ToArray())
+                    {
+                        if (!candidate.EndsWith("Async", StringComparison.OrdinalIgnoreCase))
+                        {
+                            candidates.Add(candidate + "Async");
+                        }
                     }
 
                     // dedupe
                     candidates = candidates.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
                     if (candidates.Count == 0) continue;
 
+                    var typeCandidateSet = typeCandidates
+                        .Distinct(StringComparer.OrdinalIgnoreCase)
+                        .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
                     string? matchKey = _members.Keys
-                        // FIX: also match when member name ends with ".{Candidate}(" (with signature)
-                        .FirstOrDefault(k =>
-                            k.StartsWith("M:", StringComparison.OrdinalIgnoreCase) &&
-                            candidates.Any(c =>
-                                // find any member containing ".{Candidate}." (type/member) or ".{Candidate}(" (with signature) or ends with ".{Candidate}"
-                                k.IndexOf($".{c}.", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                                k.IndexOf($".{c}(", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                                k.EndsWith($".{c}", StringComparison.OrdinalIgnoreCase)
-                            ));
+                        .Where(k => k.StartsWith("M:", StringComparison.OrdinalIgnoreCase))
+                        .Select(k => new
+                        {
+                            Key = k,
+                            MethodName = GetMethodName(k),
+                            TypeName = GetContainingTypeName(k)
+                        })
+                        .Where(x => !string.IsNullOrWhiteSpace(x.MethodName))
+                        .Where(x => candidates.Contains(x.MethodName!, StringComparer.OrdinalIgnoreCase))
+                        .OrderByDescending(x => !string.IsNullOrWhiteSpace(x.TypeName) && typeCandidateSet.Contains(x.TypeName!))
+                        .Select(x => x.Key)
+                        .FirstOrDefault();
 
                     if (matchKey == null) continue;
 
                     var match = _members[matchKey];
 
                     var sbOp = new StringBuilder();
+                    if (string.IsNullOrWhiteSpace(operation.Summary) && !string.IsNullOrWhiteSpace(match.Summary))
+                    {
+                        operation.Summary = match.Summary.Trim();
+                    }
+
                     if (!string.IsNullOrWhiteSpace(match.Summary))
                     {
                         sbOp.AppendLine(match.Summary.Trim());
@@ -328,37 +366,15 @@ public sealed class XmlCommentsDocumentTransformer : IOpenApiDocumentTransformer
                         sbOp.AppendLine(remarksHtml);
                     }
 
-                    // append <returns> to operation.Description and to a response.Description
-                    if (!string.IsNullOrWhiteSpace(match.Returns))
-                    {
-                        var returnsText = match.Returns.Trim();
-                        var returnsHtml = $"<p>✔ <em>Returns:</em><br/>{WebUtility.HtmlEncode(returnsText)}</p>";
-
-                        sbOp.AppendLine();
-                        sbOp.AppendLine(returnsHtml);
-
-                        // attach to primary response (prefer 200)
-                        OpenApiResponse? targetResponse = null;
-
-                        if (operation.Responses.TryGetValue("200", out var r200))
+                        // append <returns> to operation.Description
+                        if (!string.IsNullOrWhiteSpace(match.Returns))
                         {
-                            // r200 comes as IOpenApiResponse; try to get concrete OpenApiResponse
-                            targetResponse = r200 as OpenApiResponse;
-                        }
+                            var returnsText = match.Returns.Trim();
+                            var returnsHtml = $"<p>✔ <em>Returns:</em><br/>{WebUtility.HtmlEncode(returnsText)}</p>";
 
-                        if (targetResponse == null)
-                        {
-                            // fall back to any concrete OpenApiResponse in Responses collection
-                            targetResponse = operation.Responses.Values.OfType<OpenApiResponse>().FirstOrDefault();
+                            sbOp.AppendLine();
+                            sbOp.AppendLine(returnsHtml);
                         }
-
-                        //if (targetResponse != null) // Displaying Returns both in operation and response can be redundant
-                        //{
-                        //    targetResponse.Description = string.IsNullOrWhiteSpace(targetResponse.Description)
-                        //        ? returnsHtml
-                        //        : (targetResponse.Description + Environment.NewLine + returnsHtml);
-                        //}
-                    }
 
                     var combinedOp = sbOp.ToString().Trim();
                     if (!string.IsNullOrWhiteSpace(combinedOp))
@@ -385,15 +401,12 @@ public sealed class XmlCommentsDocumentTransformer : IOpenApiDocumentTransformer
                     {
                         try
                         {
-                            foreach (var (_, rawResponse) in operation.Responses)
+                            foreach (var (_, response) in operation.Responses)
                             {
-                                if (rawResponse is not OpenApiResponse response)
+                                if (response?.Content is null || response.Content.Count == 0)
                                     continue;
 
-                                if (response.Content is null || response.Content.Count == 0)
-                                    continue;
-
-                                foreach (var mediaType in response.Content.Values.OfType<OpenApiMediaType>())
+                                foreach (var mediaType in response.Content.Values)
                                 {
                                     // mediaType.Schema is an IOpenApiSchema in some SDKs/versions.
                                     // Try to obtain a concrete OpenApiSchema instance before calling GetModelIdFromSchema.
@@ -475,6 +488,65 @@ public sealed class XmlCommentsDocumentTransformer : IOpenApiDocumentTransformer
         }
 
         return Task.CompletedTask;
+    }
+
+    private static string? GetMethodName(string memberName)
+    {
+        if (string.IsNullOrWhiteSpace(memberName) || !memberName.StartsWith("M:", StringComparison.OrdinalIgnoreCase))
+        {
+            return null;
+        }
+
+        var startIndex = 2;
+        var endIndex = memberName.IndexOf('(');
+        if (endIndex < 0)
+        {
+            endIndex = memberName.IndexOf('~');
+        }
+
+        if (endIndex < 0)
+        {
+            endIndex = memberName.Length;
+        }
+
+        var methodPath = memberName[startIndex..endIndex];
+        var separatorIndex = methodPath.LastIndexOf('.');
+        return separatorIndex >= 0 && separatorIndex < methodPath.Length - 1
+            ? methodPath[(separatorIndex + 1)..]
+            : methodPath;
+    }
+
+    private static string? GetContainingTypeName(string memberName)
+    {
+        if (string.IsNullOrWhiteSpace(memberName) || !memberName.StartsWith("M:", StringComparison.OrdinalIgnoreCase))
+        {
+            return null;
+        }
+
+        var startIndex = 2;
+        var endIndex = memberName.IndexOf('(');
+        if (endIndex < 0)
+        {
+            endIndex = memberName.IndexOf('~');
+        }
+
+        if (endIndex < 0)
+        {
+            endIndex = memberName.Length;
+        }
+
+        var methodPath = memberName[startIndex..endIndex];
+        var methodSeparatorIndex = methodPath.LastIndexOf('.');
+        if (methodSeparatorIndex <= 0)
+        {
+            return null;
+        }
+
+        var typePath = methodPath[..methodSeparatorIndex];
+        var typeSeparatorIndex = typePath.LastIndexOf('.');
+        return typeSeparatorIndex >= 0 && typeSeparatorIndex < typePath.Length - 1
+            ? typePath[(typeSeparatorIndex + 1)..]
+            : typePath;
     }
 
     // เปรียบเทียบ schema แบบหยาบ ๆ ว่าน่าจะเป็น modelเดีียวกันไหม

@@ -1,0 +1,54 @@
+@inherits LayoutComponentBase
+@inject SideBarService sideBarService
+
+<MudLayout>
+    <MudDrawer @bind-Open="sideBarService.IsOpen"
+               Breakpoint="Breakpoint.Md"
+               Variant="@sideBarService.DrawerVariant"
+               Elevation="1">
+        <ShellNavigationMenu Eyebrow="Asx"
+                             Title="Fda"
+                             Description="xxx"
+                             Items="@_navigationItems" />
+    </MudDrawer>
+
+    <MudAppBar Color="Color.Primary" Elevation="1" Dense="true">
+        <MudIconButton Icon="@Icons.Material.Filled.Menu"
+                       Color="Color.Inherit"
+                       Edge="Edge.Start"
+                       OnClick="sideBarService.Toggle" />
+        <BrandMark Subtitle="Admin Console" />
+        <MudSpacer />
+        <MudChip T="string" Color="Color.Secondary" Variant="Variant.Filled" Label="true">Admin</MudChip>
+        <AuthStatusActions />
+    </MudAppBar>
+
+    <MudMainContent>
+        <MudContainer MaxWidth="MaxWidth.False" Class="pa-4">
+            @Body
+        </MudContainer>
+    </MudMainContent>
+</MudLayout>
+
+@code {
+    protected override void OnInitialized()
+    {
+        // ติดตามการเปลี่ยนแปลง
+        sideBarService.OnChange += StateHasChanged;
+    }
+
+    public void Dispose()
+    {
+        sideBarService.OnChange -= StateHasChanged;
+    }
+
+    private readonly NavigationLinkItem[] _navigationItems =
+    [
+        new("/", "Public home", Icons.Material.Filled.Home, NavLinkMatch.All),
+        new("/users/component1", "Users module", Icons.Material.Filled.People, NavLinkMatch.All),
+        new("/admin", "Admin dashboard", Icons.Material.Filled.AdminPanelSettings, NavLinkMatch.All),
+        new("/workspace", "User workspace", Icons.Material.Filled.SpaceDashboard, NavLinkMatch.All),
+        new("/sign-in", "Blank login", Icons.Material.Filled.Login, NavLinkMatch.All)
+    ];
+
+}

@@ -1,6 +1,5 @@
 using Cephalon.Core.Interfaces;
-using System;
-using System.Collections.Generic;
+using System.Reflection;
 
 namespace Cephalon.Core.Contracts;
 
@@ -13,11 +12,28 @@ public sealed class OutboxTypeMap : IOutboxTypeMap
 
     public OutboxTypeMap Register(Type type, string? typeName = null)
     {
-        if (type is null)
-            throw new ArgumentNullException(nameof(type));
+        ArgumentNullException.ThrowIfNull(type);
 
         var key = string.IsNullOrWhiteSpace(typeName) ? type.FullName! : typeName;
         _map[key] = type;
+
+        return this;
+    }
+
+    public OutboxTypeMap RegisterAssembly(Assembly assembly, Func<Type, bool>? predicate = null)
+    {
+        ArgumentNullException.ThrowIfNull(assembly);
+
+        foreach (var type in GetLoadableTypes(assembly))
+        {
+            if (type is null || type.IsAbstract || type.IsInterface)
+                continue;
+
+            if (predicate is not null && !predicate(type))
+                continue;
+
+            Register(type);
+        }
 
         return this;
     }
@@ -35,5 +51,17 @@ public sealed class OutboxTypeMap : IOutboxTypeMap
 
         type = Type.GetType(typeName, throwOnError: false)!;
         return type is not null;
+    }
+
+    private static IEnumerable<Type> GetLoadableTypes(Assembly assembly)
+    {
+        try
+        {
+            return assembly.GetTypes();
+        }
+        catch (ReflectionTypeLoadException ex)
+        {
+            return ex.Types.Where(type => type is not null)!;
+        }
     }
 }

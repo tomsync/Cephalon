@@ -1,0 +1,21 @@
+{
+  "Cors": {
+    "Enabled": true,
+    "AllowedOrigins": [
+      "https://localhost:7114",
+      "http://localhost:5063",
+      "https://app.lvh.me:7114",
+      "http://app.lvh.me:5063",
+      "https://aa.bb.com",
+      "http://www.ggg.com",
+      "137.125.10.55",
+      "https://*.mydomain.com:888",
+      "http://*.secondm.com",
+      "https://*dev*.thirdm.com:999",
+      "http://fe-*.fourthm.com",
+      "http://*-dev.fourthm.com",
+      "https://*.dev.fifthm.com:777",
+      "http://123.100.30.20"
+    ]
+  }
+}

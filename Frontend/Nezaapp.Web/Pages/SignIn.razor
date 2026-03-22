@@ -1,0 +1,117 @@
+@page "/sign-in"
+@layout BlankLayout
+@inject INezaappAuthenticationService AuthenticationService
+@inject ISnackbar Snackbar
+@inject NavigationManager Navigation
+
+<SeoHead Title="Sign in"
+         Description="Blank layout สำหรับ auth, onboarding หรือหน้า flow ที่ต้องการพื้นที่โฟกัสสูง"
+         Keywords="Nezaapp Sign In, Blank Layout, Authentication"
+         CanonicalPath="/sign-in"
+         NoIndex="true" />
+
+<MudForm @ref="_form">
+    <MudStack Spacing="3">
+        <MudChip T="string" Color="Color.Secondary" Variant="Variant.Filled">Authentication</MudChip>
+        <h1 class="mud-typography mud-typography-h4">Sign in to continue</h1>
+        <MudText Typo="Typo.body1">
+            เข้าสู่ระบบผ่าน shared authentication state ของ `Nezaapp.Shared` เพื่อให้ bearer, refresh token, RBAC/ABAC และ session monitoring ทำงานร่วมกันทั้งแอป
+        </MudText>
+
+        <MudTextField @bind-Value="_userNameOrEmail"
+                      Label="User name or email"
+                      Variant="Variant.Outlined"
+                      FullWidth="true"
+                      Required="true"
+                      Immediate="true" />
+
+        <MudTextField @bind-Value="_password"
+                      Label="Password"
+                      Variant="Variant.Outlined"
+                      InputType="InputType.Password"
+                      FullWidth="true"
+                      Required="true" />
+
+        <MudCheckBox @bind-Value="_rememberMe" Color="Color.Primary" Label="Remember this device" />
+
+        <MudStack Row="true" Spacing="2" Wrap="Wrap.Wrap">
+            <MudButton OnClick="HandleSignInAsync"
+                       Variant="Variant.Filled"
+                       Color="Color.Primary"
+                       Disabled="_submitting">
+                @(_submitting ? "Signing in..." : "Continue")
+            </MudButton>
+            <MudButton Href="/" Variant="Variant.Text" Color="Color.Secondary">Back to home</MudButton>
+        </MudStack>
+    </MudStack>
+</MudForm>
+
+@code {
+    private MudForm? _form;
+    private string _userNameOrEmail = string.Empty;
+    private string _password = string.Empty;
+    private bool _rememberMe = true;
+    private bool _submitting;
+
+    [SupplyParameterFromQuery(Name = "returnUrl")]
+    public string? ReturnUrl { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        await AuthenticationService.EnsureInitializedAsync();
+
+        if (AuthenticationService.IsAuthenticated)
+            NavigateAfterLogin();
+    }
+
+    private async Task HandleSignInAsync()
+    {
+        if (_form is null)
+            return;
+
+        await _form.ValidateAsync();
+        if (!_form.IsValid)
+            return;
+
+        _submitting = true;
+
+        try
+        {
+            var result = await AuthenticationService.LoginAsync(
+                new LoginIdentityRequest(
+                    _userNameOrEmail.Trim(),
+                    _password,
+                    two_factor_code: null,
+                    recovery_code: null),
+                _rememberMe);
+
+            if (!result.Succeeded)
+            {
+                Snackbar.Add(result.Message ?? "Unable to sign in.", Severity.Error);
+                return;
+            }
+
+            Snackbar.Add("Signed in successfully.", Severity.Success);
+            NavigateAfterLogin();
+        }
+        finally
+        {
+            _submitting = false;
+        }
+    }
+
+    private void NavigateAfterLogin()
+    {
+        if (!string.IsNullOrWhiteSpace(ReturnUrl) &&
+            ReturnUrl.StartsWith("/", StringComparison.Ordinal) &&
+            !ReturnUrl.StartsWith("//", StringComparison.Ordinal))
+        {
+            Navigation.NavigateTo(ReturnUrl, replace: true);
+            return;
+        }
+
+        Navigation.NavigateTo(
+            AuthenticationService.HasRole("admin") ? "/admin" : "/workspace",
+            replace: true);
+    }
+}

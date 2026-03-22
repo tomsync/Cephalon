@@ -1,7 +1,6 @@
 ﻿using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
-using System.Reflection;
 using Cephalon.Core.Utilities;
 using Cephalon.Extensions.Models;
 
@@ -19,9 +18,9 @@ internal sealed class ResponseWrappingFilter : IAsyncResultFilter
             var currentValue = objectResult.Value;
 
             // If already wrapped, try to apply provided status_code to HTTP response and skip wrapping
-            if (IsAlreadyWrapped(currentValue))
+            if (ResultModelRuntimeInspector.IsAlreadyWrapped(currentValue))
             {
-                if (TryExtractStatusCode(currentValue, out var providedStatus))
+                if (ResultModelRuntimeInspector.TryExtractStatusCode(currentValue, out var providedStatus))
                 {
                     // If the ObjectResult has no explicit StatusCode, apply providedStatus.
                     if (!objectResult.StatusCode.HasValue)
@@ -53,9 +52,9 @@ internal sealed class ResponseWrappingFilter : IAsyncResultFilter
         else if (context.Result is JsonResult jsonResult)
         {
             // JsonResult may contain an already-wrapped object (ResultModel)
-            if (IsAlreadyWrapped(jsonResult.Value))
+            if (ResultModelRuntimeInspector.IsAlreadyWrapped(jsonResult.Value))
             {
-                if (TryExtractStatusCode(jsonResult.Value, out var providedStatus))
+                if (ResultModelRuntimeInspector.TryExtractStatusCode(jsonResult.Value, out var providedStatus))
                 {
                     if (!jsonResult.StatusCode.HasValue)
                     {
@@ -92,117 +91,6 @@ internal sealed class ResponseWrappingFilter : IAsyncResultFilter
         if (r.Value is FileResult || r.Value is PhysicalFileResult)
             return true;
 
-        return false;
-    }
-
-    private static bool IsAlreadyWrapped(object? value)
-    {
-        if (value is null) return false;
-
-        // Fast check for ResultModel<T> declared in Core
-        if (value is ResultModel<object>) return true;
-
-        // If value is a JsonElement/primitive, treat as not wrapped
-        if (value is System.Text.Json.JsonElement) return false;
-
-        // If value is a dictionary that contains keys "status_code" or "data", treat as wrapped
-        if (value is System.Collections.IDictionary dict)
-        {
-            foreach (var key in dict.Keys)
-            {
-                if (key is string s && (string.Equals(s, "status_code", StringComparison.OrdinalIgnoreCase) ||
-                                        string.Equals(s, "data", StringComparison.OrdinalIgnoreCase)))
-                    return true;
-            }
-            return false;
-        }
-
-        // If it's a generic ResultModel<T> from another assembly, consider it wrapped by name
-        var t = value.GetType();
-        if (t.IsGenericType)
-        {
-            var genericDef = t.GetGenericTypeDefinition();
-            if (genericDef == typeof(ResultModel<>) ||
-                string.Equals(genericDef.Name, "ResultModel`1", StringComparison.Ordinal) ||
-                genericDef.FullName?.Contains("ResultModel") == true)
-            {
-                return true;
-            }
-        }
-
-        // Reflection: check public readable properties quickly (no deep reflection)
-        // avoid expensive reflection for primitives / system types
-        if (t.IsPrimitive || t == typeof(string) || t.Namespace?.StartsWith("System") == true)
-            return false;
-
-        var props = t.GetProperties(BindingFlags.Public | BindingFlags.Instance);
-        for (int i = 0; i < props.Length; i++)
-        {
-            var n = props[i].Name;
-            if (string.Equals(n, "status_code", StringComparison.OrdinalIgnoreCase) ||
-                string.Equals(n, "StatusCode", StringComparison.OrdinalIgnoreCase) ||
-                string.Equals(n, "statusCode", StringComparison.OrdinalIgnoreCase) ||
-                string.Equals(n, "data", StringComparison.OrdinalIgnoreCase))
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    /// <summary>
-    /// Extract the HTTP status code to apply from the returned object's status_code.
-    /// Behavior:
-    /// - If status_code is already a valid HTTP status (100-599) use it.
-    /// - If it is a longer integer (like 520010), take the first 3 digits (520) and use that if valid.
-    /// - If first-3 or whole value is not a valid HTTP status, fallback to false (caller keeps existing HTTP status).
-    /// The returned status is applied to the HttpContext but the original ResultModel.status_code value is NOT modified.
-    /// </summary>
-    private static bool TryExtractStatusCode(object? value, out int statusCode)
-    {
-        statusCode = 0;
-        if (value is null) return false;
-
-        // IDictionary path (fast)
-        if (value is System.Collections.IDictionary dict)
-        {
-            foreach (var key in dict.Keys)
-            {
-                if (key is string s && string.Equals(s, "status_code", StringComparison.OrdinalIgnoreCase))
-                {
-                    var val = dict[key];
-                    if (HttpStatusPicker.TryPickHttpStatusFromRaw(val, out statusCode)) return true;
-                }
-
-                if (key is string s2 && string.Equals(s2, "StatusCode", StringComparison.OrdinalIgnoreCase))
-                {
-                    var val = dict[key];
-                    if (HttpStatusPicker.TryPickHttpStatusFromRaw(val, out statusCode)) return true;
-                }
-            }
-            return false;
-        }
-
-        // Reflection path: look for property named status_code / StatusCode / statusCode
-        var t = value.GetType();
-        var prop = t.GetProperty("status_code", BindingFlags.Public | BindingFlags.Instance | BindingFlags.IgnoreCase)
-                ?? t.GetProperty("StatusCode", BindingFlags.Public | BindingFlags.Instance | BindingFlags.IgnoreCase)
-                ?? t.GetProperty("statusCode", BindingFlags.Public | BindingFlags.Instance | BindingFlags.IgnoreCase);
-
-        if (prop != null && prop.CanRead)
-        {
-            try
-            {
-                var raw = prop.GetValue(value);
-                if (HttpStatusPicker.TryPickHttpStatusFromRaw(raw, out statusCode))
-                    return true;
-            }
-            catch
-            {
-                // swallow
-            }
-        }
         return false;
     }
 }

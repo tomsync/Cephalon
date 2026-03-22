@@ -1,0 +1,39 @@
+{
+  "RedisConnection": {
+    "Endpoints": ["redis:6379"],
+    "Ssl": false,
+    "AbortOnConnectFail": false,
+    "ConnectRetry": 5,
+    "ConnectTimeoutMs": 5000,
+    "SyncTimeoutMs": 5000,
+    "KeyPrefix": "cephalon:"
+  },
+  "DistributedCache": {
+    "Enabled": true,
+    "Provider": "Redis",
+    "InstanceName": "cephalon:"
+  },
+  "OutputCacheSettings": {
+    "Enabled": true,
+    "Provider": "Redis",
+    "InstanceName": "neza-api",
+    "Policies": [
+      {
+        "Name": "users-list",
+        "DurationSeconds": 60,
+        "VaryByQueryString": ["page", "pageSize"]
+      }
+    ]
+  },
+  "ResponseCacheOptions": {
+    "Enabled": true,
+    "UseCaseSensitivePaths": false,
+    "MaximumBodySizeBytes": 5242880,
+    "SizeLimitBytes": 104857600
+  },
+  "ResponseCompressOptions": {
+    "EnableForHttps": true,
+    "CompressionLevel": "Optimal",
+    "MimeTypes": ["application/json", "application/xml", "text/plain"]
+  }
+}

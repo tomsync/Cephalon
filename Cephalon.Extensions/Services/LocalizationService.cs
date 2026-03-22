@@ -1,7 +1,3 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Reflection;
 using Microsoft.Extensions.Localization;
 
 namespace Cephalon.Extensions.Services;
@@ -31,15 +27,12 @@ public interface ILocalizationService
     /// <returns>The formatted localized string.</returns>
     string GetString(string key, params object[] arguments);
 
-   
     /// <summary>
-    /// Retrieves the string value associated with the specified key, or returns a default value if the key is not
-    /// found.
+    /// Retrieves the string value associated with the specified key, or returns a default value if the key is not found.
     /// </summary>
     /// <param name="key">The key to locate the string value. Cannot be null or empty.</param>
     /// <param name="defaultString">The value to return if the specified key does not exist. Can be null.</param>
-    /// <returns>The string value associated with the specified key, or the value of <paramref name="defaultString"/> if the key
-    /// is not found.</returns>
+    /// <returns>The string value associated with the specified key, or the value of <paramref name="defaultString"/> if the key is not found.</returns>
     string GetDefaultString(string key, string? defaultString);
 
     /// <summary>
@@ -67,13 +60,12 @@ public interface ILocalizationService
     void RegisterLocalizer(IStringLocalizer localizer, int priority = 0);
 }
 
-
 public class LocalizationService : ILocalizationService
 {
     private readonly IStringLocalizerFactory _factory;
     private readonly Lazy<IStringLocalizer> _defaultLocalizer;
-    private readonly List<(IStringLocalizer Localizer, int Priority)> _localizers = new();
     private readonly object _lock = new();
+    private RegisteredLocalizer[] _localizers = [];
 
     public LocalizationService(IStringLocalizerFactory factory)
     {
@@ -92,197 +84,90 @@ public class LocalizationService : ILocalizationService
     /// </summary>
     public void RegisterLocalizer(IStringLocalizer localizer, int priority = 0)
     {
+        ArgumentNullException.ThrowIfNull(localizer);
+
         lock (_lock)
         {
-            _localizers.Add((localizer, priority));
-            // Sort by priority descending (highest priority first)
-            _localizers.Sort((a, b) => b.Priority.CompareTo(a.Priority));
+            var localizers = new RegisteredLocalizer[_localizers.Length + 1];
+            Array.Copy(_localizers, localizers, _localizers.Length);
+            localizers[^1] = new RegisteredLocalizer(localizer, priority);
+            Array.Sort(localizers, static (left, right) => right.Priority.CompareTo(left.Priority));
+            _localizers = localizers;
         }
     }
 
     public string GetString(string key)
-    {
-        // Check registered localizers by priority order
-        lock (_lock)
-        {
-            foreach (var (localizer, _) in _localizers)
-            {
-                var val = localizer[key];
-                if (!val.ResourceNotFound)
-                {
-                    return val.Value;
-                }
-            }
-        }
-
-        // Fallback to default localizer
-        var defaultVal = Localizer[key];
-        if (defaultVal.ResourceNotFound)
-        {
-            return key;
-        }
-        return defaultVal.Value;
-    }
+        => ResolveString(key, key);
 
     public string GetString(string key, params object[] arguments)
-    {
-        // Check registered localizers by priority order
-        lock (_lock)
-        {
-            foreach (var (localizer, _) in _localizers)
-            {
-                var val = localizer[key, arguments];
-                if (!val.ResourceNotFound)
-                {
-                    return val.Value;
-                }
-            }
-        }
+        => ResolveString(key, key, arguments);
 
-        // Fallback to default localizer
-        var defaultVal = Localizer[key, arguments];
-        if (defaultVal.ResourceNotFound)
-        {
-            return key;
-        }
-        return defaultVal.Value;
-    }
-
-    public string GetDefaultString(string key, string? defaultString = null)
-    {
-        // Check registered localizers by priority order
-        lock (_lock)
-        {
-            foreach (var (localizer, _) in _localizers)
-            {
-                var val = localizer[key];
-                if (!val.ResourceNotFound)
-                {
-                    return val.Value;
-                }
-            }
-        }
-
-        // Fallback to default localizer
-        var defaultVal = Localizer[key];
-        if (defaultVal.ResourceNotFound)
-        {
-            return defaultString ?? key;
-        }
-        return defaultVal.Value;
-    }
+    public string GetDefaultString(string key, string? defaultString)
+        => ResolveString(key, defaultString ?? key);
 
     public string GetDefaultString(string key, string? defaultString, params object[] arguments)
+        => ResolveString(key, defaultString ?? key, arguments);
+
+    public IStringLocalizer GetLocalizer(Type resourceSource)
     {
-        // Check registered localizers by priority order
-        lock (_lock)
+        ArgumentNullException.ThrowIfNull(resourceSource);
+        return _factory.Create(resourceSource);
+    }
+
+    private string ResolveString(string key, string fallback, params object[]? arguments)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(key);
+
+        var localizers = _localizers;
+        foreach (var registration in localizers)
         {
-            foreach (var (localizer, _) in _localizers)
+            var value = GetLocalizedValue(registration.Localizer, key, arguments);
+            if (!value.ResourceNotFound)
             {
-                var val = localizer[key, arguments];
-                if (!val.ResourceNotFound)
-                {
-                    return val.Value;
-                }
+                return value.Value;
             }
         }
 
-        // Fallback to default localizer
-        var defaultVal = Localizer[key, arguments];
-        if (defaultVal.ResourceNotFound)
+        var defaultValue = GetLocalizedValue(Localizer, key, arguments);
+        if (!defaultValue.ResourceNotFound)
         {
-            var fallback = defaultString ?? key;
-            if (arguments != null && arguments.Length > 0)
-            {
-                try
-                {
-                    return string.Format(fallback, arguments);
-                }
-                catch (FormatException)
-                {
-                    return FormatPartial(fallback, arguments);
-                }
-            }
+            return defaultValue.Value;
+        }
+
+        return FormatFallback(fallback, arguments);
+    }
+
+    private static LocalizedString GetLocalizedValue(IStringLocalizer localizer, string key, object[]? arguments)
+        => arguments is { Length: > 0 }
+            ? localizer[key, arguments]
+            : localizer[key];
+
+    private static string FormatFallback(string fallback, object[]? arguments)
+    {
+        if (arguments is not { Length: > 0 })
+        {
             return fallback;
         }
-        return defaultVal.Value;
+
+        try
+        {
+            return string.Format(fallback, arguments);
+        }
+        catch (FormatException)
+        {
+            return FormatPartial(fallback, arguments);
+        }
     }
 
     private static string FormatPartial(string format, object[] arguments)
     {
-        for (int i = 0; i < arguments.Length; i++)
+        for (var i = 0; i < arguments.Length; i++)
         {
             format = format.Replace($"{{{i}}}", arguments[i]?.ToString() ?? string.Empty);
         }
+
         return format;
     }
 
-    public IStringLocalizer GetLocalizer(Type resourceSource)
-    {
-        return _factory.Create(resourceSource);
-    }
+    private readonly record struct RegisteredLocalizer(IStringLocalizer Localizer, int Priority);
 }
-
-
-/*
- ///----------------------- 1: Factory แบบใช้ IStringLocalizerFactory สร้าง localizer อัตโนมัติ
-public class WeatherForecastController : ControllerBase
-{
-    private readonly IStringLocalizerFactory _localizerFactory;
-    private readonly IStringLocalizer _localizer;
-
-    public WeatherForecastController(IStringLocalizerFactory localizerFactory)
-    {
-        _localizerFactory = localizerFactory;
-        // สร้าง localizer จาก Controller type อัตโนมัติ
-        _localizer = localizerFactory.Create(GetType());
-    }
-
-    [HttpGet]
-    public IActionResult Get()
-    {
-        var message = _localizer["Success"];
-        // หรือใช้ resource อื่น
-        var errorMsg = _localizerFactory.Create(typeof(ResourceKeys))["Response.Error.Message"];
-        return Ok(message);
-    }
-}
-
-///----------------------- 2: Factory แบบใช้ ILocalizationService ที่สร้าง wrapper ไว้
-
-public class WeatherForecastController : ControllerBase
-{
-    private readonly IStringLocalizer<ResourceKeys> _localizer;
-
-    public WeatherForecastController(IStringLocalizer<ResourceKeys> localizer)
-    {
-        _localizer = localizer;
-    }
-
-    [HttpGet]
-    public IActionResult Get()
-    {
-        var message = _localizer[ResourceKeys.Response.SuccessMessage];
-        return Ok(message);
-    }
-}
-
-///----------------------- 3: Factory แบบใช้ ILocalizationService ที่สร้าง wrapper ไว้
-public class MyController : ControllerBase
-{
-    private readonly ILocalizationService _localization;
-
-    public MyController(ILocalizationService localization)
-    {
-        _localization = localization;
-    }
-
-    [HttpGet]
-    public IActionResult Get()
-    {
-        // ใช้ Localizer property แบบ non-generic
-        var message = _localization.Localizer["Response.Success.Message"];
-        return Ok(message);
-    }
-}
-*/

@@ -1,0 +1,49 @@
+@inherits LayoutComponentBase
+
+<MudLayout>
+    <MudDrawer @bind-Open="_drawerOpen"
+               Breakpoint="Breakpoint.Md"
+               Variant="DrawerVariant.Responsive"
+               Elevation="1"
+               Class="pa-4">
+        <ShellNavigationMenu Eyebrow="User layout"
+                             Title="Workspace"
+                             Description="รวมงาน, การติดตาม และองค์ประกอบ reusable สำหรับทีมใช้งานประจำวัน"
+                             Items="@_navigationItems" />
+    </MudDrawer>
+
+    <MudAppBar Color="Color.Primary" Elevation="1" Dense="true">
+        <MudIconButton Icon="@Icons.Material.Filled.Menu"
+                       Color="Color.Inherit"
+                       Edge="Edge.Start"
+                       OnClick="ToggleDrawer" />
+        <BrandMark Subtitle="User Workspace" />
+        <MudSpacer />
+        <MudChip T="string" Color="Color.Primary" Variant="Variant.Outlined" Label="true">Member</MudChip>
+        <AuthStatusActions />
+    </MudAppBar>
+
+    <MudMainContent>
+        <MudContainer MaxWidth="MaxWidth.False" Class="pa-4">
+            @Body
+        </MudContainer>
+    </MudMainContent>
+</MudLayout>
+
+@code {
+    private bool _drawerOpen = true;
+
+    private readonly NavigationLinkItem[] _navigationItems =
+    [
+        new("/", "Public home", Icons.Material.Filled.TravelExplore, NavLinkMatch.All),
+        new("/users/component1", "Users module", Icons.Material.Filled.PeopleAlt, NavLinkMatch.All),
+        new("/workspace", "Workspace", Icons.Material.Filled.Dashboard, NavLinkMatch.All),
+        new("/admin", "Admin handoff", Icons.Material.Filled.SyncAlt, NavLinkMatch.All),
+        new("/sign-in", "Quick login", Icons.Material.Filled.Password, NavLinkMatch.All)
+    ];
+
+    private void ToggleDrawer()
+    {
+        _drawerOpen = !_drawerOpen;
+    }
+}

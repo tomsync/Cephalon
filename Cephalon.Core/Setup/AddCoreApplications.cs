@@ -1,25 +1,13 @@
-﻿using Cephalon.Core.Enricher;
-using Cephalon.Core.Middleware;
-using Cephalon.Core.Models;
 using Cephalon.Core.Setup.Middlewares;
+using Cephalon.Core.Utilities;
 using Cephalon.Extensions;
 using Cephalon.Extensions.Models;
-using Cephalon.Extensions.Resources;
 using Cephalon.Extensions.Services;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
-using Microsoft.Extensions.Localization;
-using Microsoft.Extensions.Options;
-using Serilog;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Reflection.PortableExecutable;
-using System.Text;
 
 namespace Cephalon.Core.Setup;
 
@@ -27,12 +15,35 @@ public static class AddCoreApplications
 {
     public static void UseCoreSystem(this WebApplication app)
     {
+        app.MapServiceRuntimeEndpoints();
+
+        app.UseExceptionHandler(errorApp =>
+        {
+            errorApp.Run(async context =>
+            {
+                var exception = context.Features.Get<IExceptionHandlerFeature>()?.Error;
+                if (exception is null)
+                    return;
+
+                context.Response.ContentType = "application/json";
+                var body = ExceptionResultModelFactory.Create(exception);
+                context.Response.StatusCode = ExceptionResultModelFactory.ResolveStatusCode(exception);
+                await context.Response.WriteAsJsonAsync(body);
+            });
+        });
+
         app.UseCacheMiddleware();
         app.Services.UseLocalizations();
         app.UseLoggerServices();
         app.UseOpenApi();
 
+        if (app.Configuration.GetValue<bool>("ReverseProxy:Enabled"))
+            app.UseForwardedHeaders();
+
         app.UseHttpsRedirection();
+        app.UseConfiguredCors();
+        app.UseMultiTenancy();
+        app.UseAuthentication();
         app.UseStatusCodePages(async context =>
         {
             var http = context.HttpContext;
@@ -54,22 +65,18 @@ public static class AddCoreApplications
                 data = null!,
                 status_code = statusCode,
                 trace_id = AppEnvironment.Version + "x" + http.TraceIdentifier,
-                Errors = new List<Error>
-                {
+                errors =
+                [
                     new Error
                     {
                         key = "NotFound",
                         message = "Service not found, please try again later",
                     }
-                }
+                ]
             };
+
             await http.Response.WriteAsJsonAsync(body);
         });
         app.UseAuthorization();
-
-        app.MapControllers();
-
-        
-
     }
 }

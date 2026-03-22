@@ -6,15 +6,20 @@
     <ImplicitUsings>enable</ImplicitUsings>
 	<GenerateDocumentationFile>true</GenerateDocumentationFile>
 	<EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>
+    <NoWarn>$(NoWarn);1591</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.3" />
-    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.3" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.5" />
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.5" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.5">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
     <!-- Removed explicit Microsoft.OpenApi package to avoid version conflict with the OpenAPI source generator -->
-    <PackageReference Include="Scalar.Aspire" Version="0.8.46" />
-    <PackageReference Include="Scalar.AspNetCore" Version="2.12.37" />
-    <PackageReference Include="Scalar.AspNetCore.Microsoft" Version="2.12.37" />
+    <PackageReference Include="Scalar.Aspire" Version="0.9.13" />
+    <PackageReference Include="Scalar.AspNetCore" Version="2.13.13" />
+    <PackageReference Include="Scalar.AspNetCore.Microsoft" Version="2.13.13" />
 
 		<!-- Performance monitoring -->
 	  <!--
@@ -25,11 +30,18 @@
 	
 	<ItemGroup>
 	  <ProjectReference Include="..\Neza.Features\Neza.Features.csproj" />
+	  <ProjectReference Include="..\Neza.Infrastructure\Neza.Infrastructure.csproj" />
 	</ItemGroup>
 
 	<ItemGroup>
 	  <Folder Include="Logs\" />
 	</ItemGroup>
+
+  <ItemGroup>
+    <None Update="Configurations\**\*.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
 	
 
 	<!--<PropertyGroup>

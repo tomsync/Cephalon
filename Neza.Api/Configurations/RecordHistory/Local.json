@@ -1,0 +1,11 @@
+{
+  "RecordHistory": {
+    "Enabled": true,
+    "Partitioning": {
+      "Enabled": true,
+      "Granularity": "Monthly",
+      "EnsurePastPartitions": 1,
+      "EnsureFuturePartitions": 3
+    }
+  }
+}

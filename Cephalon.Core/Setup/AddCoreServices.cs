@@ -1,15 +1,8 @@
-﻿using Cephalon.Core.Factory;
-using Cephalon.Core.Middleware;
-using Cephalon.Core.Models.Settings;
-using Cephalon.Core.Setup.Middlewares;
-using Cephalon.Extensions.Services;
 using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Hosting;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Localization;
-using System.Reflection;
+using Cephalon.Core.Setup.Middlewares;
+using Cephalon.Extensions.Extensions;
+using Cephalon.Extensions.Services;
 
 namespace Cephalon.Core.Setup;
 
@@ -20,31 +13,26 @@ public static class AddCoreServices
         builder.AddConfigureFiles(args);
         builder.AddServerSettings();
         builder.Services.AddHttpContextAccessor();
+        builder.AddServiceRuntime();
+        builder.Services.AddSnowfake(builder.Configuration, builder.Environment);
+        builder.AddMultiTenancy();
         builder.AddLoggerServices();
         builder.Services.AddLocalizations();
-
-
-        var configuration = builder.Configuration;
-        builder.Services.AddControllers(options =>
+        builder.Services.ConfigureHttpJsonOptions(options =>
         {
-            options.Filters.Add<ExceptionWrappingFilter>();
-            options.Filters.Add<ResponseWrappingFilter>();
-        }).AddJsonOptions(options =>
-        {
-            options.JsonSerializerOptions.PropertyNamingPolicy = null;
+            options.SerializerOptions.AddCephalonDefaults();
         });
-
-        builder.Services.Configure<ApiBehaviorOptions>(options =>
-        {
-            options.InvalidModelStateResponseFactory = InvalidModelStateResponseFactory.Create;
-        });
+        builder.Services.AddProblemDetails();
+        builder.AddCorsServices();
 
         builder.AddAuthentication();
+        builder.Services.AddAuthorization();
         builder.AddAbac();
         builder.AddOpenApi();
         builder.Services.AddEndpointsApiExplorer();
         builder.AddCompressionServices();
         builder.AddCacheServices();
         builder.AddOutbox();
+        builder.AddRecordHistory();
     }
 }

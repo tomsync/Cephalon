@@ -1,0 +1,43 @@
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject NavigationManager Navigation
+@inject NezaappAuthenticationOptions AuthenticationOptions
+
+@if (_authenticated)
+{
+    <MudContainer MaxWidth="MaxWidth.Small" Class="py-8">
+        <MudAlert Severity="Severity.Error" Variant="Variant.Outlined">
+            You do not have permission to access this page.
+        </MudAlert>
+        <MudStack Row="true" Spacing="2" Class="mt-4">
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" Href="/">Go home</MudButton>
+            <MudButton Variant="Variant.Outlined" Color="Color.Primary" Href="/workspace">Open workspace</MudButton>
+        </MudStack>
+    </MudContainer>
+}
+
+@code {
+    private bool _authenticated;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+            return;
+
+        var state = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        _authenticated = state.User.Identity?.IsAuthenticated == true;
+
+        if (!_authenticated)
+        {
+            var relativePath = Navigation.ToBaseRelativePath(Navigation.Uri);
+            var normalizedPath = string.IsNullOrWhiteSpace(relativePath)
+                ? "/"
+                : $"/{relativePath}";
+
+            var returnUrl = Uri.EscapeDataString(normalizedPath);
+            Navigation.NavigateTo($"{AuthenticationOptions.SignInPath}?returnUrl={returnUrl}", replace: true);
+            return;
+        }
+
+        StateHasChanged();
+    }
+}

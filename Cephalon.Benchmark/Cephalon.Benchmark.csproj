@@ -11,11 +11,12 @@
     <PackageReference Include="BenchmarkDotNet" Version="0.15.8" />
     <PackageReference Include="BenchmarkDotNet.Annotations" Version="0.15.8" />
     <PackageReference Include="BenchmarkDotNet.Diagnostics.Windows" Version="0.15.8" />
-    <PackageReference Include="BenchmarkDotNet.TestAdapter" Version="0.15.8" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.5" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\Cephalon.Core\Cephalon.Core.csproj" />
+    <ProjectReference Include="..\Cephalon.Extensions\Cephalon.Extensions.csproj" />
   </ItemGroup>
 
 </Project>

@@ -1,0 +1,86 @@
+@using Neza.Contracts.Users
+@inherits UsersGridBase
+
+<MudPaper Class="pa-6">
+    <MudStack Spacing="3">
+        <MudStack Row="true" Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center" Wrap="Wrap.Wrap">
+            <MudStack Spacing="0">
+                <MudText Typo="Typo.h5">Users Grid</MudText>
+                <MudText Typo="Typo.body2">
+                    ส่วนนี้ใช้ `DataGridBase&lt;TModel, TGrid, TApi&gt;` จาก `Nezaapp.Shared`
+                    เพื่อรวม logic สำหรับโหลดข้อมูล ค้นหา เลือกแถว และ pagination ของ MudBlazor ไว้ที่เดียว
+                </MudText>
+            </MudStack>
+
+            <MudStack Row="true" Spacing="2" Wrap="Wrap.Wrap">
+                <MudTextField @bind-Value="SearchText"
+                              Placeholder="@SearchPlaceholder"
+                              Immediate="true"
+                              Clearable="true"
+                              Variant="Variant.Outlined"
+                              Margin="Margin.Dense"
+                              Adornment="Adornment.Start"
+                              AdornmentIcon="@Icons.Material.Filled.Search"
+                              OnKeyDown="HandleSearchKeyDownAsync" />
+
+                <MudButton Variant="Variant.Text"
+                           Color="Color.Primary"
+                           StartIcon="@Icons.Material.Filled.Refresh"
+                           OnClick="ReloadGridAsync">
+                    Reload
+                </MudButton>
+            </MudStack>
+        </MudStack>
+
+        @if (IsLoading)
+        {
+            <MudProgressLinear Indeterminate="true" Color="Color.Primary" />
+            <MudText Typo="Typo.body2">@LoadingMessage</MudText>
+        }
+
+        <MudDataGrid T="UserResponse"
+                     @ref="DataGrid"
+                     ServerData="LoadServerDataAsync"
+                     Filterable="true"
+                     FilterMode="@FilterMode"
+                     Dense="@Dense"
+                     Striped="@Striped"
+                     Bordered="@Bordered"
+                     Hover="@Hover"
+                     ReadOnly="true"
+                     SelectOnRowClick="true"
+                     RowClick="HandleRowClickAsync"
+                     SelectedItem="@SelectedItem"
+                     SelectedItemChanged="HandleSelectedItemChangedAsync"
+                     RowClassFunc="GetRowClass">
+            <Columns>
+                <PropertyColumn Property="x => x.id" Title="Id" />
+                <PropertyColumn Property="x => x.email" Title="Email" />
+                <PropertyColumn Property="x => x.display_name" Title="Display Name" />
+                <PropertyColumn Property="x => x.bio" Title="Bio" />
+                <PropertyColumn Property="x => x.created_at" Title="Created At" Format="yyyy-MM-dd HH:mm:ss" />
+            </Columns>
+
+            <PagerContent>
+                <MudDataGridPager T="UserResponse"
+                                  PageSizeOptions="@PageSizeOptions"
+                                  RowsPerPageString="Rows per page" />
+            </PagerContent>
+
+            <NoRecordsContent>
+                <MudText Typo="Typo.body2">@NoRecordsMessage</MudText>
+            </NoRecordsContent>
+        </MudDataGrid>
+
+        @if (SelectedItem is not null)
+        {
+            <MudAlert Severity="Severity.Info" Variant="Variant.Outlined">
+                Selected user: <strong>@SelectedItem.display_name</strong> (`@SelectedItem.email`)
+            </MudAlert>
+        }
+
+        <MudText Typo="Typo.caption" Class="text-secondary">
+            Total users: @TotalItems
+        </MudText>
+    </MudStack>
+</MudPaper>

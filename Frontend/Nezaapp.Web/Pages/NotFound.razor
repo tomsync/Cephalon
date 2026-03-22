@@ -1,0 +1,19 @@
+@page "/404"
+@layout BlankLayout
+
+<SeoHead Title="Page not found"
+         Description="ไม่พบหน้าที่ต้องการใน Nezaapp.Web"
+         CanonicalPath="/404"
+         NoIndex="true" />
+
+<MudStack Spacing="3">
+    <MudChip T="string" Color="Color.Error" Variant="Variant.Filled">404</MudChip>
+    <h1 class="mud-typography mud-typography-h4">ไม่พบหน้าที่คุณกำลังหา</h1>
+    <MudText Typo="Typo.body1">
+        ลิงก์นี้อาจถูกย้าย หรือโมดูลนี้ยังไม่ได้ถูก mount เข้ามาใน `Nezaapp.Web`
+    </MudText>
+    <MudStack Row="true" Spacing="2" Wrap="Wrap.Wrap">
+        <MudButton Href="/" Variant="Variant.Filled" Color="Color.Primary">Back home</MudButton>
+        <MudButton Href="/workspace" Variant="Variant.Outlined" Color="Color.Secondary">Open workspace</MudButton>
+    </MudStack>
+</MudStack>

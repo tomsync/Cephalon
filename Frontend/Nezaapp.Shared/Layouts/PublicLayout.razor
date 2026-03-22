@@ -1,0 +1,23 @@
+@inherits LayoutComponentBase
+
+<MudLayout>
+    <MudAppBar Color="Color.Primary" Elevation="1" Dense="true">
+        <BrandMark Subtitle="Public Experience" />
+        <MudSpacer />
+        <MudHidden Breakpoint="Breakpoint.SmAndDown">
+            <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="1">
+                <MudButton Variant="Variant.Text" Color="Color.Inherit" Href="/">Home</MudButton>
+                <MudButton Variant="Variant.Text" Color="Color.Inherit" Href="/users/component1">Users</MudButton>
+                <MudButton Variant="Variant.Text" Color="Color.Inherit" Href="/workspace">Workspace</MudButton>
+                <MudButton Variant="Variant.Text" Color="Color.Inherit" Href="/admin">Admin</MudButton>
+                <AuthStatusActions />
+            </MudStack>
+        </MudHidden>
+    </MudAppBar>
+
+    <MudMainContent>
+        <MudContainer MaxWidth="MaxWidth.False" Class="pa-4">
+            @Body
+        </MudContainer>
+    </MudMainContent>
+</MudLayout>

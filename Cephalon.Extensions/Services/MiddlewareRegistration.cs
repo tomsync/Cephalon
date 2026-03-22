@@ -1,14 +1,13 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Configuration;
-using Cephalon.Extensions.Models;
 using Cephalon.Extensions.Models.Settings;
 using Cephalon.Extensions.Helpers;
+using Cephalon.Extensions.Utilities;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
-using System.Text.RegularExpressions;
 
 namespace Cephalon.Extensions.Services;
 
@@ -21,7 +20,6 @@ public static class MiddlewareRegistration
     public static void UseLocalizations(this IServiceProvider service)
     {
         var localizerFactory = service.GetRequiredService<IStringLocalizerFactory>();
-        var localizer = localizerFactory.Create(typeof(Resources.ResourceKeys));
 
         var localizationService = service.GetService<ILocalizationService>();
         if (localizationService == null)
@@ -216,7 +214,7 @@ public static class MiddlewareRegistration
         // Check exclusion patterns first (takes precedence)
         if (settings.ExcludeAssemblies != null && settings.ExcludeAssemblies.Any())
         {
-            if (settings.ExcludeAssemblies.Any(pattern => MatchesPattern(assemblyName, pattern)))
+            if (WildcardPatternMatcher.IsAnyMatch(assemblyName, settings.ExcludeAssemblies))
             {
                 System.Diagnostics.Debug.WriteLine(
                     $"[Localization] Excluded assembly: {assemblyName}");
@@ -227,7 +225,7 @@ public static class MiddlewareRegistration
         // Check inclusion patterns
         if (settings.IncludeAssemblies != null && settings.IncludeAssemblies.Any())
         {
-            var included = settings.IncludeAssemblies.Any(pattern => MatchesPattern(assemblyName, pattern));
+            var included = WildcardPatternMatcher.IsAnyMatch(assemblyName, settings.IncludeAssemblies);
             if (!included)
             {
                 System.Diagnostics.Debug.WriteLine(
@@ -281,22 +279,6 @@ public static class MiddlewareRegistration
         return systemPrefixes.Any(prefix => 
             assemblyName.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) ||
             assemblyName.Equals(prefix.TrimEnd('.'), StringComparison.OrdinalIgnoreCase));
-    }
-
-    /// <summary>
-    /// Matches an assembly name against a pattern (supports wildcards).
-    /// </summary>
-    private static bool MatchesPattern(string assemblyName, string pattern)
-    {
-        if (string.IsNullOrEmpty(pattern))
-        {
-            return false;
-        }
-
-        // Escape special regex characters except *
-        var regexPattern = "^" + Regex.Escape(pattern).Replace("\\*", ".*") + "$";
-        
-        return Regex.IsMatch(assemblyName, regexPattern, RegexOptions.IgnoreCase);
     }
 
     /// <summary>

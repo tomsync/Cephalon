@@ -1,0 +1,301 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>Cephalon.Core</name>
+    </assembly>
+    <members>
+        <member name="T:Cephalon.Core.Enricher.RequestDiagnosticContextEnricher">
+            <summary>
+            Provides utility methods for enriching diagnostic contexts with HTTP request and environment information for logging
+            and telemetry purposes.
+            </summary>
+            <remarks>This class is intended to be used in web applications to supplement diagnostic data with details such
+            as client IP address, user identifier, request and response bodies, and selected request headers. The enrichment is
+            configurable via an <see cref="T:Microsoft.Extensions.Configuration.IConfigurationSection"/> to allow flexible inclusion of relevant data. All members
+            are static and thread-safe.</remarks>
+        </member>
+        <member name="F:Cephalon.Core.Enricher.RequestDiagnosticContextEnricher.ConfigurationSectionName">
+            <summary>
+            Specifies the name of the configuration section used for HTTP logging settings.
+            </summary>
+        </member>
+        <member name="F:Cephalon.Core.Enricher.RequestDiagnosticContextEnricher.MessageTemplate">
+            <summary>
+            Provides the default message template for logging HTTP request and response information.
+            </summary>
+            <remarks>The template includes placeholders for the HTTP method, request path, response status code,
+            and elapsed time in milliseconds. Placeholders should be replaced with actual values when formatting log
+            messages.</remarks>
+        </member>
+        <member name="M:Cephalon.Core.Enricher.RequestDiagnosticContextEnricher.Enrich(Serilog.IDiagnosticContext,Microsoft.AspNetCore.Http.HttpContext,Microsoft.Extensions.Configuration.IConfigurationSection)">
+            <summary>
+            Enriches the diagnostic context with additional request and environment information based on the specified
+            configuration settings section name <code>HttpLogging:{..}</code> in configuration file.
+            </summary>
+            <remarks>Properties such as environment name, client IP address, user identifier, selected request
+            headers, and request or response bodies are conditionally added to the diagnostic context depending on the
+            configuration. This method does not perform enrichment if either the diagnostic context or HTTP context is
+            null.</remarks>
+            <param name="diag">The diagnostic context to which enriched properties will be added. Cannot be null.</param>
+            <param name="ctx">The HTTP context containing request and user information. Cannot be null.</param>
+            <param name="configuration">The configuration section that determines which properties and headers are included in the diagnostic context, config section named <code>HttpLogging</code> in configuration file</param>
+        </member>
+        <member name="T:Cephalon.Core.Extensions.QueryableExtensions">
+            <summary>
+            Provides paging, filtering, searching, and sorting helpers for queryable sources.
+            </summary>
+        </member>
+        <member name="M:Cephalon.Core.Extensions.QueryableExtensions.ApplySieve``1(System.Linq.IQueryable{``0},Cephalon.Extensions.Models.SieveModel)">
+            <summary>
+            Applies sieve filtering, searching, and sorting to a query.
+            </summary>
+        </member>
+        <member name="M:Cephalon.Core.Extensions.QueryableExtensions.ToPaged``1(System.Linq.IQueryable{``0},Cephalon.Extensions.Models.SieveModel)">
+            <summary>
+            Converts a query to a paginated result after applying sieve operations.
+            </summary>
+        </member>
+        <member name="M:Cephalon.Core.Extensions.QueryableExtensions.ToPagedAsync``1(System.Linq.IQueryable{``0},Cephalon.Extensions.Models.SieveModel,System.Threading.CancellationToken)">
+            <summary>
+            Converts a query to a paginated result asynchronously after applying sieve operations.
+            </summary>
+        </member>
+        <member name="M:Cephalon.Core.Extensions.QueryableExtensions.ApplyFilters``1(System.Linq.IQueryable{``0},System.String)">
+            <summary>
+            Applies a filter expression to a query.
+            </summary>
+        </member>
+        <member name="M:Cephalon.Core.Extensions.QueryableExtensions.ApplySorting``1(System.Linq.IQueryable{``0},System.String)">
+            <summary>
+            Applies a sort expression to a query.
+            </summary>
+        </member>
+        <member name="M:Cephalon.Core.Extensions.QueryableExtensions.ApplySearch``1(System.Linq.IQueryable{``0},System.String)">
+            <summary>
+            Applies a free-text search to a query.
+            </summary>
+        </member>
+        <member name="M:Cephalon.Core.Extensions.SieveDynamicLinqHelper.CreateSieveRegex">
+            <remarks>
+            Pattern:<br/>
+            <code>^(?&lt;property&gt;[\\w\\.\\[\\]]+?)(?&lt;operator&gt;!_=\\*|!@=\\*|!=\\*|==\\*|_-=\\*|_=\\*|@=\\*|!_-=|!_=|!@=|@=|_=|_-=|==|!=|&gt;=|&lt;=|&gt;|&lt;)(?&lt;value&gt;.*)$</code><br/>
+            Options:<br/>
+            <code>RegexOptions.Compiled | RegexOptions.CultureInvariant</code><br/>
+            Explanation:<br/>
+            <code>
+            ○ Match if at the beginning of the string.<br/>
+            ○ "property" capture group.<br/>
+                ○ Match a character in the set [.[]\w] lazily at least once.<br/>
+            ○ "operator" capture group.<br/>
+                ○ Match with 12 alternative expressions.<br/>
+                    ○ Match a sequence of expressions.<br/>
+                        ○ Match '!'.<br/>
+                        ○ Match with 3 alternative expressions.<br/>
+                            ○ Match the string "_=*".<br/>
+                            ○ Match the string "@=*".<br/>
+                            ○ Match the string "=*".<br/>
+                    ○ Match the string "==*".<br/>
+                    ○ Match a sequence of expressions.<br/>
+                        ○ Match '_'.<br/>
+                        ○ Match with 2 alternative expressions.<br/>
+                            ○ Match the string "-=*".<br/>
+                            ○ Match the string "=*".<br/>
+                    ○ Match the string "@=*".<br/>
+                    ○ Match a sequence of expressions.<br/>
+                        ○ Match '!'.<br/>
+                        ○ Match with 2 alternative expressions.<br/>
+                            ○ Match a sequence of expressions.<br/>
+                                ○ Match '_'.<br/>
+                                ○ Match with 2 alternative expressions.<br/>
+                                    ○ Match the string "-=".<br/>
+                                    ○ Match '='.<br/>
+                            ○ Match the string "@=".<br/>
+                    ○ Match the string "@=".<br/>
+                    ○ Match a sequence of expressions.<br/>
+                        ○ Match '_'.<br/>
+                        ○ Match with 2 alternative expressions.<br/>
+                            ○ Match '='.<br/>
+                            ○ Match the string "-=".<br/>
+                    ○ Match the string "==".<br/>
+                    ○ Match the string "!=".<br/>
+                    ○ Match the string "&gt;=".<br/>
+                    ○ Match the string "&lt;=".<br/>
+                    ○ Match a character in the set [&lt;&gt;].<br/>
+            ○ "value" capture group.<br/>
+                ○ Match a character other than '\n' greedily any number of times.<br/>
+            ○ Match if at the end of the string or if before an ending newline.<br/>
+            </code>
+            </remarks>
+        </member>
+        <!-- Badly formed XML comment ignored for member "M:Cephalon.Core.Interfaces.IMessageExecutor.InvokeAsync``1(System.Object,System.Threading.CancellationToken)" -->
+        <member name="T:Cephalon.Core.Models.Settings.HstsSettings">
+            <summary>
+            Represents configuration settings for HTTP Strict Transport Security (HSTS) headers.
+            </summary>
+            <remarks>Use this class to control how HSTS is applied to HTTP responses, including enabling or disabling
+            HSTS, specifying the maximum age, and configuring directives such as 'includeSubDomains' and 'preload'. These
+            settings determine how browsers enforce secure connections to your site and its subdomains. Adjust the properties to
+            match your application's security requirements.</remarks>
+        </member>
+        <member name="P:Cephalon.Core.Models.Settings.HstsSettings.Enabled">
+            <summary>
+            Gets or sets a value indicating whether HSTS is enabled.
+            </summary>
+        </member>
+        <member name="P:Cephalon.Core.Models.Settings.HstsSettings.Force">
+            <summary>
+            Gets or sets the force directive for the Strict-Transport-Security header.
+            </summary>
+        </member>
+        <member name="P:Cephalon.Core.Models.Settings.HstsSettings.MaxAgeInDays">
+            <summary>
+            Gets or sets the max age of the Strict-Transport-Security header in days.
+            </summary>
+        </member>
+        <member name="P:Cephalon.Core.Models.Settings.HstsSettings.IncludeSubDomains">
+            <summary>
+            Gets or sets a value indicating whether the includeSubDomain directive is added to the
+            Strict-Transport-Security header.
+            </summary>
+        </member>
+        <member name="P:Cephalon.Core.Models.Settings.HstsSettings.Preload">
+            <summary>
+            Gets or sets a value indicating whether the preload directive is added to the
+            Strict-Transport-Security header.
+            </summary>
+        </member>
+        <member name="T:Cephalon.Core.Policy.PolicyOutputCacheDefualt">
+            <summary>
+            Provides constants for different caching policies.
+            </summary>
+        </member>
+        <member name="F:Cephalon.Core.Policy.PolicyOutputCacheDefualt.CachePost">
+            <summary>
+            Represents a caching policy for posts.
+            </summary>
+        </member>
+        <member name="F:Cephalon.Core.Policy.PolicyOutputCacheDefualt.NoCache">
+            <summary>
+            Represents a no-cache policy.
+            </summary>
+        </member>
+        <member name="F:Cephalon.Core.Policy.PolicyOutputCacheDefualt.NoLock">
+            <summary>
+            Represents a no-lock policy.
+            </summary>
+        </member>
+        <member name="M:Cephalon.Core.Transformers.XmlCommentsDocumentTransformer.GetModelIdFromSchema(Microsoft.OpenApi.OpenApiSchema,Microsoft.OpenApi.OpenApiDocument,System.Int32)">
+            <summary>
+            พยายามหาชื่อ model (component schema id) จาก schema ของ response
+            รองรับ:
+            - schema ที่เป็น reference โดยตรง
+            - array / nested array
+            - inline object ที่มี shape เหมือน component ใด component หนึ่ง
+            - inline object ที่มี property เดียวที่เป็น reference
+            </summary>
+        </member>
+        <member name="T:Cephalon.Core.Utilities.HttpStatusPicker">
+            <summary>
+            Utility helpers to pick/parse HTTP status codes from arbitrary raw values.
+            Reusable across the project for extracting status codes from objects/dictionaries/strings/etc.
+            </summary>
+        </member>
+        <member name="M:Cephalon.Core.Utilities.HttpStatusPicker.TryPickHttpStatusFromRaw(System.Object,System.Int32@)">
+            <summary>
+            Try to convert a raw value (int/long/string/etc.) to a valid HTTP status code (100-599).
+            If the raw integer is longer than 3 digits, prefer the whole value if valid;
+            otherwise extract the first 3 digits, then fall back to the last 3 digits.
+            </summary>
+        </member>
+        <member name="M:Cephalon.Core.Utilities.HttpStatusPicker.TryConvertToInt(System.Object,System.Int32@)">
+            <summary>
+            Try to convert common numeric-like raw values to int.
+            </summary>
+        </member>
+        <member name="T:System.Text.RegularExpressions.Generated.CreateSieveRegex_0">
+            <summary>Custom <see cref="T:System.Text.RegularExpressions.Regex"/>-derived type for the CreateSieveRegex method.</summary>
+        </member>
+        <member name="F:System.Text.RegularExpressions.Generated.CreateSieveRegex_0.Instance">
+            <summary>Cached, thread-safe singleton instance.</summary>
+        </member>
+        <member name="M:System.Text.RegularExpressions.Generated.CreateSieveRegex_0.#ctor">
+            <summary>Initializes the instance.</summary>
+        </member>
+        <member name="T:System.Text.RegularExpressions.Generated.CreateSieveRegex_0.RunnerFactory">
+            <summary>Provides a factory for creating <see cref="T:System.Text.RegularExpressions.RegexRunner"/> instances to be used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
+        </member>
+        <member name="M:System.Text.RegularExpressions.Generated.CreateSieveRegex_0.RunnerFactory.CreateInstance">
+            <summary>Creates an instance of a <see cref="T:System.Text.RegularExpressions.RegexRunner"/> used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
+        </member>
+        <member name="T:System.Text.RegularExpressions.Generated.CreateSieveRegex_0.RunnerFactory.Runner">
+            <summary>Provides the runner that contains the custom logic implementing the specified regular expression.</summary>
+        </member>
+        <member name="M:System.Text.RegularExpressions.Generated.CreateSieveRegex_0.RunnerFactory.Runner.Scan(System.ReadOnlySpan{System.Char})">
+            <summary>Scan the <paramref name="inputSpan"/> starting from base.runtextstart for the next match.</summary>
+            <param name="inputSpan">The text being scanned by the regular expression.</param>
+        </member>
+        <member name="M:System.Text.RegularExpressions.Generated.CreateSieveRegex_0.RunnerFactory.Runner.TryFindNextPossibleStartingPosition(System.ReadOnlySpan{System.Char})">
+            <summary>Search <paramref name="inputSpan"/> starting from base.runtextpos for the next location a match could possibly start.</summary>
+            <param name="inputSpan">The text being scanned by the regular expression.</param>
+            <returns>true if a possible match was found; false if no more matches are possible.</returns>
+        </member>
+        <member name="M:System.Text.RegularExpressions.Generated.CreateSieveRegex_0.RunnerFactory.Runner.TryMatchAtCurrentPosition(System.ReadOnlySpan{System.Char})">
+            <summary>Determine whether <paramref name="inputSpan"/> at base.runtextpos is a match for the regular expression.</summary>
+            <param name="inputSpan">The text being scanned by the regular expression.</param>
+            <returns>true if the regular expression matches at the current position; otherwise, false.</returns>
+        </member>
+        <member name="T:System.Text.RegularExpressions.Generated.Utilities">
+            <summary>Helper methods used by generated <see cref="T:System.Text.RegularExpressions.Regex"/>-derived implementations.</summary>
+        </member>
+        <member name="F:System.Text.RegularExpressions.Generated.Utilities.s_defaultTimeout">
+            <summary>Default timeout value set in <see cref="T:System.AppContext"/>, or <see cref="F:System.Text.RegularExpressions.Regex.InfiniteMatchTimeout"/> if none was set.</summary>
+        </member>
+        <member name="F:System.Text.RegularExpressions.Generated.Utilities.s_hasTimeout">
+            <summary>Whether <see cref="F:System.Text.RegularExpressions.Generated.Utilities.s_defaultTimeout"/> is non-infinite.</summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.CreateDocumentationId(System.Type)">
+            <summary>
+            Generates a documentation comment ID for a type.
+            Example: T:Namespace.Outer+Inner`1 becomes T:Namespace.Outer.Inner`1
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.CreateDocumentationId(System.Reflection.PropertyInfo)">
+            <summary>
+            Generates a documentation comment ID for a property.
+            Example: P:Namespace.ContainingType.PropertyName or for an indexer P:Namespace.ContainingType.Item(System.Int32)
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.CreateDocumentationId(System.Type,System.String)">
+            <summary>
+            Generates a documentation comment ID for a property given its container type and property name.
+            Example: P:Namespace.ContainingType.PropertyName
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.CreateDocumentationId(System.Reflection.MethodInfo)">
+            <summary>
+            Generates a documentation comment ID for a method (or constructor).
+            For example:
+              M:Namespace.ContainingType.MethodName(ParamType1,ParamType2)~ReturnType
+              M:Namespace.ContainingType.#ctor(ParamType)
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.GetTypeDocId(System.Type,System.Boolean,System.Boolean)">
+            <summary>
+            Generates a documentation ID string for a type.
+            This method handles nested types (replacing '+' with '.'),
+            generic types, arrays, pointers, by-ref types, and generic parameters.
+            The <paramref name="includeGenericArguments"/> flag controls whether
+            constructed generic type arguments are emitted, while <paramref name="omitGenericArity"/>
+            controls whether the generic arity marker (e.g. "`1") is appended.
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.NormalizeDocId(System.String)">
+            <summary>
+            Normalizes a documentation comment ID to match the compiler-style format.
+            Strips the return type suffix for ordinary methods but retains it for conversion operators.
+            </summary>
+            <param name="docId">The documentation comment ID to normalize.</param>
+            <returns>The normalized documentation comment ID.</returns>
+        </member>
+    </members>
+</doc>

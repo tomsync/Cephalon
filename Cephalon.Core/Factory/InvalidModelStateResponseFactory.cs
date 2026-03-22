@@ -29,7 +29,7 @@ internal static class InvalidModelStateResponseFactory
 
         var body = new ResultModel<object>
         {
-            Errors = errors,
+            errors = errors,
             status_code = httpStatusCode
         };
 

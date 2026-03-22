@@ -1,27 +1,31 @@
-﻿using Cephalon.Core.Contracts;
+using Cephalon.Core.Contracts;
 using Cephalon.Core.Interfaces;
 using Microsoft.Extensions.Options;
 using StackExchange.Redis;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
+using System.Collections.Concurrent;
 
 namespace Cephalon.Core.Infrastructures;
 
 public sealed class RedisStreamOutboxStore : IOutboxStore
 {
+    private static readonly ConcurrentDictionary<string, byte> _knownConsumerGroups = new(StringComparer.Ordinal);
     private readonly IDatabase _db;
     private readonly RedisOutboxOptions _opt;
+    private readonly string _consumerName;
     private readonly string _stream;
 
-    public RedisStreamOutboxStore(IConnectionMultiplexer mux, IOptions<RedisOutboxOptions> opt)
+    public RedisStreamOutboxStore(
+        IConnectionMultiplexer mux,
+        IOptions<RedisOutboxOptions> opt,
+        IApplicationInstance applicationInstance)
     {
         _db = mux.GetDatabase();
         _opt = opt.Value;
         _stream = _opt.KeyPrefix + _opt.StreamKey;
+        _consumerName = ResolveConsumerName(_opt, applicationInstance);
     }
+
+    public OutboxCommitMode CommitMode => OutboxCommitMode.AfterWriteCommit;
 
     public async Task EnqueueAsync(IEnumerable<OutboxEnvelope> envelopes, CancellationToken ct)
     {
@@ -45,38 +49,28 @@ public sealed class RedisStreamOutboxStore : IOutboxStore
     {
         await EnsureGroupAsync();
 
-        var msgs = await _db.StreamReadGroupAsync(
-            _stream, _opt.ConsumerGroup, _opt.ConsumerName, ">", count: take);
-
-        if (msgs.Length == 0)
+        var messages = await _db.StreamReadGroupAsync(_stream, _opt.ConsumerGroup, _consumerName, ">", count: take);
+        if (messages.Length == 0)
             return Array.Empty<OutboxEnvelope>();
 
-        var results = new List<OutboxEnvelope>(msgs.Length);
-
-        foreach (var m in msgs)
+        var results = new List<OutboxEnvelope>(messages.Length);
+        foreach (var message in messages)
         {
             ct.ThrowIfCancellationRequested();
 
-            var idText = Get(m.Values, "id");
-            var occurredText = Get(m.Values, "occurredAt");
-            var type = Get(m.Values, "type");
-            var payload = Get(m.Values, "payload");
-
-            if (!Guid.TryParse(idText, out var id))
-                continue;
-
-            if (!long.TryParse(occurredText, out var occurredAt))
+            var idText = Get(message.Values, "id");
+            var occurredText = Get(message.Values, "occurredAt");
+            if (!Guid.TryParse(idText, out var id) || !long.TryParse(occurredText, out var occurredAt))
                 continue;
 
             results.Add(new OutboxEnvelope(
                 Id: id,
                 OccurredAt: DateTimeOffset.FromUnixTimeMilliseconds(occurredAt),
-                Type: type,
-                Payload: payload,
-                CorrelationId: NullIfEmpty(Get(m.Values, "correlationId")),
-                TenantId: NullIfEmpty(Get(m.Values, "tenantId")),
-                StorageKey: m.Id // ใช้ ack
-            ));
+                Type: Get(message.Values, "type"),
+                Payload: Get(message.Values, "payload"),
+                CorrelationId: NullIfEmpty(Get(message.Values, "correlationId")),
+                TenantId: NullIfEmpty(Get(message.Values, "tenantId")),
+                StorageKey: message.Id));
         }
 
         return results;
@@ -92,7 +86,8 @@ public sealed class RedisStreamOutboxStore : IOutboxStore
             return string.Empty;
         }
 
-        static string? NullIfEmpty(string s) => string.IsNullOrEmpty(s) ? null : s;
+        static string? NullIfEmpty(string value)
+            => string.IsNullOrEmpty(value) ? null : value;
     }
 
     public async Task MarkProcessedAsync(IEnumerable<OutboxEnvelope> processed, CancellationToken ct)
@@ -111,12 +106,39 @@ public sealed class RedisStreamOutboxStore : IOutboxStore
         await _db.StreamAcknowledgeAsync(_stream, _opt.ConsumerGroup, entryIds);
     }
 
-    public Task MarkFailedAsync(OutboxEnvelope failed, string error, CancellationToken ct)
-        => Task.CompletedTask; // streams จะจัดการ retry ผ่าน pending ได้
+    public Task MarkFailedAsync(IEnumerable<OutboxFailure> failed, CancellationToken ct)
+        => Task.CompletedTask;
 
     private async Task EnsureGroupAsync()
     {
-        try { await _db.StreamCreateConsumerGroupAsync(_stream, _opt.ConsumerGroup, "$", true); }
-        catch (RedisServerException ex) when (ex.Message.Contains("BUSYGROUP")) { }
+        var cacheKey = _stream + "|" + _opt.ConsumerGroup;
+        if (_knownConsumerGroups.ContainsKey(cacheKey))
+            return;
+
+        try
+        {
+            await _db.StreamCreateConsumerGroupAsync(_stream, _opt.ConsumerGroup, "$", true);
+        }
+        catch (RedisServerException ex) when (ex.Message.Contains("BUSYGROUP"))
+        {
+        }
+
+        _knownConsumerGroups.TryAdd(cacheKey, 0);
+    }
+
+    private static string ResolveConsumerName(RedisOutboxOptions options, IApplicationInstance applicationInstance)
+    {
+        var configuredName = string.IsNullOrWhiteSpace(options.ConsumerName)
+            ? applicationInstance.ApplicationName
+            : options.ConsumerName;
+
+        var resolvedName = configuredName
+            .Replace("{instance_id}", applicationInstance.InstanceId, StringComparison.OrdinalIgnoreCase)
+            .Replace("{app_name}", applicationInstance.ApplicationName, StringComparison.OrdinalIgnoreCase);
+
+        if (!options.AppendInstanceIdToConsumerName || resolvedName.Contains(applicationInstance.InstanceId, StringComparison.OrdinalIgnoreCase))
+            return resolvedName;
+
+        return $"{resolvedName}:{applicationInstance.InstanceId}";
     }
 }

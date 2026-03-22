@@ -1,0 +1,94 @@
+@page "/admin"
+@layout AdminLayout
+@attribute [Authorize(Roles = "admin")]
+@inject ISnackbar Snackbar
+@inject NavigationManager Navigation
+
+<SeoHead Title="Admin command center"
+         Description="หน้า Admin layout สำหรับ monitor release, tenant onboarding และ operational workflow"
+         Keywords="Nezaapp Admin, MudBlazor Admin Layout, Blazor Operations"
+         CanonicalPath="/admin"
+         StructuredDataJson="@_structuredDataJson" />
+
+<PageHeader Eyebrow="Admin layout"
+            Title="Admin console สำหรับงานปฏิบัติการและ release readiness"
+            Description="หน้านี้ใช้ shared admin shell จาก Nezaapp.Shared พร้อม drawer navigation, top app bar และ MudBlazor service registration กลาง">
+    <Actions>
+        <MudButton OnClick="NotifyRelease" Variant="Variant.Filled" Color="Color.Secondary">Trigger snackbar</MudButton>
+    </Actions>
+</PageHeader>
+
+<MudGrid Spacing="3">
+    <MudItem xs="12" md="4">
+        <MudPaper Elevation="0" Outlined="true" Height="100%" Class="pa-6">
+            <MudText Typo="Typo.overline" Color="Color.Secondary">Tenants</MudText>
+            <MudStack Spacing="0" Class="mt-3">
+                <MudText Typo="Typo.h3">128</MudText>
+                <MudText Typo="Typo.body2" Class="mud-text-secondary">active tenant workspaces synced</MudText>
+            </MudStack>
+        </MudPaper>
+    </MudItem>
+
+    <MudItem xs="12" md="4">
+        <MudPaper Elevation="0" Outlined="true" Height="100%" Class="pa-6">
+            <MudText Typo="Typo.overline" Color="Color.Secondary">Releases</MudText>
+            <MudStack Spacing="0" Class="mt-3">
+                <MudText Typo="Typo.h3">97%</MudText>
+                <MudText Typo="Typo.body2" Class="mud-text-secondary">environment readiness before promotion</MudText>
+            </MudStack>
+        </MudPaper>
+    </MudItem>
+
+    <MudItem xs="12" md="4">
+        <MudPaper Elevation="0" Outlined="true" Height="100%" Class="pa-6">
+            <MudText Typo="Typo.overline" Color="Color.Secondary">Queues</MudText>
+            <MudStack Spacing="0" Class="mt-3">
+                <MudText Typo="Typo.h3">12</MudText>
+                <MudText Typo="Typo.body2" Class="mud-text-secondary">background jobs waiting for review</MudText>
+            </MudStack>
+        </MudPaper>
+    </MudItem>
+
+    <MudItem xs="12" md="8">
+        <MudPaper Elevation="0" Outlined="true" Height="100%" Class="pa-6 mud-background-gray">
+            <MudText Typo="Typo.h6" Class="mb-3">Operational checklist</MudText>
+            <MudList T="string" Dense="true">
+                <MudListItem>ตรวจ health/readiness ของ environment ก่อน deploy</MudListItem>
+                <MudListItem>ยืนยัน tenant routing และฐานข้อมูลสำหรับ module ที่เกี่ยวข้อง</MudListItem>
+                <MudListItem>ประกาศ rollout status ผ่าน snackbar หรือ event notification ได้ทันที</MudListItem>
+            </MudList>
+        </MudPaper>
+    </MudItem>
+
+    <MudItem xs="12" md="4">
+        <MudPaper Elevation="0" Outlined="true" Height="100%" Class="pa-6">
+            <a href="/users/component1">Test module user</a>
+            <MudText Typo="Typo.h6" Class="mb-3">Shared shell benefits</MudText>
+            <MudList T="string" Dense="true">
+                <MudListItem>navigation รูปแบบเดียวกันทุกหน้า admin</MudListItem>
+                <MudListItem>ลด boilerplate เวลาเพิ่ม admin module ใหม่</MudListItem>
+                <MudListItem>theme และ spacing มาจาก shared foundation ทั้งหมด</MudListItem>
+            </MudList>
+        </MudPaper>
+    </MudItem>
+</MudGrid>
+
+@code {
+    private string _structuredDataJson = string.Empty;
+
+    protected override void OnInitialized()
+    {
+        _structuredDataJson = JsonSerializer.Serialize(new
+        {
+            @context = "https://schema.org",
+            @type = "WebPage",
+            name = "Nezaapp Admin Command Center",
+            url = Navigation.ToAbsoluteUri("/admin").ToString()
+        });
+    }
+
+    private void NotifyRelease()
+    {
+        Snackbar.Add("Admin workflow พร้อมใช้ผ่าน shared MudBlazor services แล้ว", Severity.Success);
+    }
+}

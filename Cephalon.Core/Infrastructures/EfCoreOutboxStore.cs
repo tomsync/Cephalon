@@ -1,38 +1,39 @@
-﻿using Cephalon.Core.Contracts;
+using Cephalon.Core.Contracts;
 using Cephalon.Core.Interfaces;
 using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
 
 namespace Cephalon.Core.Infrastructures;
 
-public sealed class EfCoreOutboxStore : IOutboxStore
+public sealed class EfCoreOutboxStore : IOutboxStore, ILeasedOutboxStore, IOutboxMaintenance
 {
     private readonly WriteDbContext _db;
-    public EfCoreOutboxStore(WriteDbContext db) => _db = db;
+
+    public EfCoreOutboxStore(WriteDbContext db)
+    {
+        _db = db;
+    }
+
+    public OutboxCommitMode CommitMode => OutboxCommitMode.WithinWriteTransaction;
 
     public Task EnqueueAsync(IEnumerable<OutboxEnvelope> envs, CancellationToken ct)
     {
-        foreach (var e in envs)
+        _db.Outbox.AddRange(envs.Select(e => new OutboxMessageEntity
         {
-            _db.Outbox.Add(new OutboxMessageEntity
-            {
-                Id = e.Id,
-                OccurredAt = e.OccurredAt,
-                Type = e.Type,
-                Payload = e.Payload,
-                CorrelationId = e.CorrelationId,
-                TenantId = e.TenantId
-            });
-        }
-        return Task.CompletedTask; // save อยู่ใน middleware
+            Id = e.Id,
+            OccurredAt = e.OccurredAt,
+            Type = e.Type,
+            Payload = e.Payload,
+            CorrelationId = e.CorrelationId,
+            TenantId = e.TenantId
+        }));
+
+        return Task.CompletedTask;
     }
 
     public async Task<IReadOnlyList<OutboxEnvelope>> DequeueBatchAsync(int take, CancellationToken ct)
     {
         var rows = await _db.Outbox.Where(x => x.ProcessedAt == null)
+            .AsNoTracking()
             .OrderBy(x => x.OccurredAt)
             .Take(take)
             .ToListAsync(ct);
@@ -41,20 +42,45 @@ public sealed class EfCoreOutboxStore : IOutboxStore
             x.Id, x.OccurredAt, x.Type, x.Payload, x.CorrelationId, x.TenantId)).ToList();
     }
 
+    public Task<IOutboxBatchLease> LeaseBatchAsync(int take, CancellationToken ct)
+        => EfCoreOutboxLeaseFactory.CreateAsync(_db, _db.Outbox, this, take, ct);
+
     public async Task MarkProcessedAsync(IEnumerable<OutboxEnvelope> processed, CancellationToken ct)
     {
         var ids = processed.Select(x => x.Id).ToArray();
-        var rows = await _db.Outbox.Where(x => ids.Contains(x.Id)).ToListAsync(ct);
+        if (ids.Length == 0)
+            return;
+
         var now = DateTimeOffset.UtcNow;
-        foreach (var r in rows) { r.ProcessedAt = now; r.Error = null; }
+
+        await _db.Outbox
+            .Where(x => ids.Contains(x.Id))
+            .ExecuteUpdateAsync(
+                setters => setters
+                    .SetProperty(row => row.ProcessedAt, now)
+                    .SetProperty(row => row.Error, static _ => null),
+                ct);
+    }
+
+    public async Task MarkFailedAsync(IEnumerable<OutboxFailure> failed, CancellationToken ct)
+    {
+        var failures = failed.ToArray();
+        if (failures.Length == 0)
+            return;
+
+        var errorsById = failures.ToDictionary(x => x.Envelope.Id, x => x.Error);
+        var ids = errorsById.Keys.ToArray();
+        var rows = await _db.Outbox.Where(x => ids.Contains(x.Id)).ToListAsync(ct);
+
+        foreach (var row in rows)
+        {
+            if (errorsById.TryGetValue(row.Id, out var error))
+                row.Error = error;
+        }
+
         await _db.SaveChangesAsync(ct);
     }
 
-    public async Task MarkFailedAsync(OutboxEnvelope failed, string error, CancellationToken ct)
-    {
-        var row = await _db.Outbox.FirstOrDefaultAsync(x => x.Id == failed.Id, ct);
-        if (row == null) return;
-        row.Error = error;
-        await _db.SaveChangesAsync(ct);
-    }
+    public Task<int> DeleteProcessedMessagesAsync(DateTimeOffset processedBeforeUtc, int maxCount, CancellationToken ct)
+        => OutboxMaintenanceOperations.DeleteProcessedMessagesAsync(_db, _db.Outbox, processedBeforeUtc, maxCount, ct);
 }

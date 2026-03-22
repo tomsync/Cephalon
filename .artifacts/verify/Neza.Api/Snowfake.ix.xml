@@ -1,0 +1,349 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>Snowfake.ix</name>
+    </assembly>
+    <members>
+        <member name="T:Snowfake.ix.Abstractions.ISfid`1">
+            <summary>
+            Represents a strongly typed Snowfake-backed identifier.
+            </summary>
+            <typeparam name="TSelf">The identifier type itself.</typeparam>
+        </member>
+        <member name="P:Snowfake.ix.Abstractions.ISfid`1.Value">
+            <summary>
+            Gets the raw 64-bit Snowfake value.
+            </summary>
+        </member>
+        <member name="M:Snowfake.ix.Abstractions.ISfid`1.FromInt64(System.Int64)">
+            <summary>
+            Creates an identifier instance from a raw 64-bit value.
+            </summary>
+            <param name="value">The raw Snowfake value.</param>
+            <returns>A typed identifier.</returns>
+        </member>
+        <member name="T:Snowfake.ix.Abstractions.ISfidGenerator">
+            <summary>
+            Produces cluster-safe Snowfake identifiers.
+            </summary>
+        </member>
+        <member name="M:Snowfake.ix.Abstractions.ISfidGenerator.NextId">
+            <summary>
+            Generates the next raw 64-bit identifier.
+            </summary>
+            <returns>A unique Snowfake value.</returns>
+        </member>
+        <member name="M:Snowfake.ix.Abstractions.ISfidGenerator.Next``1">
+            <summary>
+            Generates the next strongly typed identifier.
+            </summary>
+            <typeparam name="TId">The strongly typed identifier.</typeparam>
+            <returns>A unique typed identifier.</returns>
+        </member>
+        <member name="M:Snowfake.ix.Abstractions.ISfidGenerator.Decompose(System.Int64)">
+            <summary>
+            Breaks a raw identifier into timestamp, datacenter, worker, and sequence parts.
+            </summary>
+            <param name="value">The raw Snowfake value.</param>
+            <returns>The decomposed identifier parts.</returns>
+        </member>
+        <member name="T:Snowfake.ix.SnowfakeSettings">
+            <summary>
+            Configuration settings used when bootstrapping Snowfake from an application host.
+            </summary>
+        </member>
+        <member name="F:Snowfake.ix.SnowfakeSettings.SectionName">
+            <summary>
+            The configuration section name used by Snowfake.
+            </summary>
+        </member>
+        <member name="P:Snowfake.ix.SnowfakeSettings.DatacenterId">
+            <summary>
+            Gets or sets the datacenter identifier for the current node.
+            </summary>
+        </member>
+        <member name="P:Snowfake.ix.SnowfakeSettings.WorkerId">
+            <summary>
+            Gets or sets the worker identifier for the current node.
+            </summary>
+        </member>
+        <member name="P:Snowfake.ix.SnowfakeSettings.WorkerCapacity">
+            <summary>
+            Gets or sets the total worker slot capacity for the current identifier layout.
+            </summary>
+        </member>
+        <member name="P:Snowfake.ix.SnowfakeSettings.CustomEpoch">
+            <summary>
+            Gets or sets the custom epoch used for generated identifiers.
+            </summary>
+        </member>
+        <member name="P:Snowfake.ix.SnowfakeSettings.ClockRegressionToleranceMilliseconds">
+            <summary>
+            Gets or sets the tolerated clock regression before generation fails.
+            </summary>
+        </member>
+        <member name="P:Snowfake.ix.SnowfakeSettings.InstanceId">
+            <summary>
+            Gets or sets an optional explicit instance identifier for the current process.
+            </summary>
+        </member>
+        <member name="T:Snowfake.ix.Sfid">
+            <summary>
+            Default strongly typed Snowfake identifier.
+            </summary>
+            <param name="Value">The raw Snowfake value.</param>
+        </member>
+        <member name="M:Snowfake.ix.Sfid.#ctor(System.Int64)">
+            <summary>
+            Default strongly typed Snowfake identifier.
+            </summary>
+            <param name="Value">The raw Snowfake value.</param>
+        </member>
+        <member name="P:Snowfake.ix.Sfid.Value">
+            <summary>The raw Snowfake value.</summary>
+        </member>
+        <member name="M:Snowfake.ix.Sfid.FromInt64(System.Int64)">
+            <summary>
+            Creates a typed identifier from a raw 64-bit value.
+            </summary>
+        </member>
+        <member name="M:Snowfake.ix.Sfid.Generate">
+            <summary>
+            Generates a new identifier from the current Snowfake runtime generator.
+            </summary>
+        </member>
+        <member name="M:Snowfake.ix.Sfid.ToString">
+            <inheritdoc />
+        </member>
+        <member name="T:Snowfake.ix.SfidDefaults">
+            <summary>
+            Shared constants for the Snowfake layout.
+            </summary>
+        </member>
+        <member name="F:Snowfake.ix.SfidDefaults.TwitterEpoch">
+            <summary>
+            The Twitter Snowflake epoch (2010-11-04T01:42:54.657Z).
+            </summary>
+        </member>
+        <member name="F:Snowfake.ix.SfidDefaults.DatacenterBits">
+            <summary>
+            Gets the number of datacenter bits.
+            </summary>
+        </member>
+        <member name="F:Snowfake.ix.SfidDefaults.WorkerBits">
+            <summary>
+            Gets the base number of worker bits in the default layout.
+            </summary>
+        </member>
+        <member name="F:Snowfake.ix.SfidDefaults.SequenceBits">
+            <summary>
+            Gets the base number of sequence bits in the default layout.
+            </summary>
+        </member>
+        <member name="F:Snowfake.ix.SfidDefaults.TimestampBits">
+            <summary>
+            Gets the number of timestamp bits.
+            </summary>
+        </member>
+        <member name="F:Snowfake.ix.SfidDefaults.MaxDatacenterId">
+            <summary>
+            Gets the highest valid datacenter identifier.
+            </summary>
+        </member>
+        <member name="F:Snowfake.ix.SfidDefaults.MaxWorkerId">
+            <summary>
+            Gets the highest valid worker identifier.
+            </summary>
+        </member>
+        <member name="F:Snowfake.ix.SfidDefaults.MaxExpandedWorkerId">
+            <summary>
+            Gets the highest valid worker identifier when the full sequence range is reused for worker expansion.
+            </summary>
+        </member>
+        <member name="F:Snowfake.ix.SfidDefaults.DefaultWorkerCapacity">
+            <summary>
+            Gets the default worker capacity in the standard layout.
+            </summary>
+        </member>
+        <member name="F:Snowfake.ix.SfidDefaults.DefaultFixedDatacenterAutoWorkerCapacity">
+            <summary>
+            Gets the default worker capacity used when a datacenter is fixed and the worker is auto-assigned.
+            </summary>
+        </member>
+        <member name="F:Snowfake.ix.SfidDefaults.MaxExpandedWorkerCapacity">
+            <summary>
+            Gets the highest supported worker capacity when the full sequence range is reused for worker expansion.
+            </summary>
+        </member>
+        <member name="F:Snowfake.ix.SfidDefaults.MaxSequence">
+            <summary>
+            Gets the highest sequence value per millisecond.
+            </summary>
+        </member>
+        <member name="T:Snowfake.ix.SfidGenerator">
+            <summary>
+            Generates Twitter Snowflake-compatible 64-bit identifiers for clustered systems.
+            </summary>
+        </member>
+        <member name="M:Snowfake.ix.SfidGenerator.#ctor(Snowfake.ix.SfidOptions,System.TimeProvider)">
+            <summary>
+            Creates a new generator for the configured cluster node.
+            </summary>
+        </member>
+        <member name="M:Snowfake.ix.SfidGenerator.NextId">
+            <summary>
+            Generates the next raw 64-bit identifier.
+            </summary>
+        </member>
+        <member name="M:Snowfake.ix.SfidGenerator.Next``1">
+            <summary>
+            Generates the next strongly typed identifier.
+            </summary>
+        </member>
+        <member name="M:Snowfake.ix.SfidGenerator.Decompose(System.Int64)">
+            <summary>
+            Decomposes a raw identifier into timestamp, node, and sequence parts.
+            </summary>
+        </member>
+        <member name="T:Snowfake.ix.SfidOptions">
+            <summary>
+            Configures the Snowfake generator layout and cluster node identity.
+            </summary>
+        </member>
+        <member name="P:Snowfake.ix.SfidOptions.CustomEpoch">
+            <summary>
+            Gets or sets the custom epoch used for generated identifiers.
+            </summary>
+        </member>
+        <member name="P:Snowfake.ix.SfidOptions.DatacenterId">
+            <summary>
+            Gets or sets the datacenter identifier for the current node.
+            </summary>
+        </member>
+        <member name="P:Snowfake.ix.SfidOptions.WorkerId">
+            <summary>
+            Gets or sets the worker identifier within the datacenter.
+            </summary>
+        </member>
+        <member name="P:Snowfake.ix.SfidOptions.WorkerCapacity">
+            <summary>
+            Gets or sets the configured worker slot capacity for the current identifier layout.
+            </summary>
+        </member>
+        <member name="P:Snowfake.ix.SfidOptions.ClockRegressionTolerance">
+            <summary>
+            Gets or sets the tolerated clock regression before generation fails.
+            </summary>
+        </member>
+        <member name="M:Snowfake.ix.SfidOptions.Validate">
+            <summary>
+            Validates the configured options.
+            </summary>
+        </member>
+        <member name="T:Snowfake.ix.SfidParser">
+            <summary>
+            Parses raw values into strongly typed Snowfake identifiers.
+            </summary>
+        </member>
+        <member name="M:Snowfake.ix.SfidParser.FromInt64``1(System.Int64)">
+            <summary>
+            Creates a strongly typed identifier from a raw 64-bit value.
+            </summary>
+        </member>
+        <member name="M:Snowfake.ix.SfidParser.Parse``1(System.String)">
+            <summary>
+            Creates a strongly typed identifier from a string representation.
+            </summary>
+        </member>
+        <member name="M:Snowfake.ix.SfidParser.TryParse``1(System.String,``0@)">
+            <summary>
+            Attempts to parse a strongly typed identifier from a string representation.
+            </summary>
+        </member>
+        <member name="T:Snowfake.ix.SfidParts">
+            <summary>
+            Represents the decomposed parts of a Snowfake identifier.
+            </summary>
+            <param name="Value">The full raw identifier.</param>
+            <param name="Timestamp">The UTC timestamp encoded in the identifier.</param>
+            <param name="DatacenterId">The datacenter identifier.</param>
+            <param name="WorkerId">The worker identifier. This may exceed 31 when expanded worker capacity is enabled.</param>
+            <param name="Sequence">The per-millisecond sequence number. This may use fewer than 12 bits when worker capacity is expanded.</param>
+        </member>
+        <member name="M:Snowfake.ix.SfidParts.#ctor(System.Int64,System.DateTimeOffset,System.Int32,System.Int32,System.Int32)">
+            <summary>
+            Represents the decomposed parts of a Snowfake identifier.
+            </summary>
+            <param name="Value">The full raw identifier.</param>
+            <param name="Timestamp">The UTC timestamp encoded in the identifier.</param>
+            <param name="DatacenterId">The datacenter identifier.</param>
+            <param name="WorkerId">The worker identifier. This may exceed 31 when expanded worker capacity is enabled.</param>
+            <param name="Sequence">The per-millisecond sequence number. This may use fewer than 12 bits when worker capacity is expanded.</param>
+        </member>
+        <member name="P:Snowfake.ix.SfidParts.Value">
+            <summary>The full raw identifier.</summary>
+        </member>
+        <member name="P:Snowfake.ix.SfidParts.Timestamp">
+            <summary>The UTC timestamp encoded in the identifier.</summary>
+        </member>
+        <member name="P:Snowfake.ix.SfidParts.DatacenterId">
+            <summary>The datacenter identifier.</summary>
+        </member>
+        <member name="P:Snowfake.ix.SfidParts.WorkerId">
+            <summary>The worker identifier. This may exceed 31 when expanded worker capacity is enabled.</summary>
+        </member>
+        <member name="P:Snowfake.ix.SfidParts.Sequence">
+            <summary>The per-millisecond sequence number. This may use fewer than 12 bits when worker capacity is expanded.</summary>
+        </member>
+        <member name="T:Snowfake.ix.SfidRuntime">
+            <summary>
+            Provides access to the process-wide Snowfake generator runtime.
+            </summary>
+        </member>
+        <member name="P:Snowfake.ix.SfidRuntime.Current">
+            <summary>
+            Gets the current process-wide generator, creating a default instance when needed.
+            </summary>
+        </member>
+        <member name="M:Snowfake.ix.SfidRuntime.Bootstrap(Snowfake.ix.SfidOptions,System.TimeProvider)">
+            <summary>
+            Bootstraps the process-wide generator from the supplied options.
+            </summary>
+        </member>
+        <member name="M:Snowfake.ix.SfidRuntime.UseGenerator(Snowfake.ix.Abstractions.ISfidGenerator)">
+            <summary>
+            Replaces the process-wide generator with the supplied implementation.
+            </summary>
+        </member>
+        <member name="M:Snowfake.ix.SfidRuntime.NextId">
+            <summary>
+            Generates the next raw Snowfake value.
+            </summary>
+        </member>
+        <member name="M:Snowfake.ix.SfidRuntime.Next``1">
+            <summary>
+            Generates the next strongly typed identifier.
+            </summary>
+        </member>
+        <member name="T:Microsoft.Extensions.DependencyInjection.SnowfakeServiceCollectionExtensions">
+            <summary>
+            Registers Snowfake runtime and generator services with the default .NET dependency injection container.
+            </summary>
+        </member>
+        <member name="M:Microsoft.Extensions.DependencyInjection.SnowfakeServiceCollectionExtensions.AddSnowfake(Microsoft.Extensions.DependencyInjection.IServiceCollection,Microsoft.Extensions.Configuration.IConfiguration,Microsoft.Extensions.Hosting.IHostEnvironment)">
+            <summary>
+            Bootstraps Snowfake from configuration and the current host environment.
+            </summary>
+        </member>
+        <member name="M:Microsoft.Extensions.DependencyInjection.SnowfakeServiceCollectionExtensions.AddSnowfake(Microsoft.Extensions.DependencyInjection.IServiceCollection,Microsoft.Extensions.Configuration.IConfiguration,System.String,System.String)">
+            <summary>
+            Bootstraps Snowfake from configuration and explicit application metadata.
+            </summary>
+        </member>
+        <member name="M:Microsoft.Extensions.DependencyInjection.SnowfakeServiceCollectionExtensions.AddSnowfake(Microsoft.Extensions.DependencyInjection.IServiceCollection,System.Action{Snowfake.ix.SfidOptions})">
+            <summary>
+            Bootstraps Snowfake from code instead of configuration.
+            </summary>
+        </member>
+    </members>
+</doc>

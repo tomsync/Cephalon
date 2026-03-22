@@ -1,0 +1,87 @@
+@using Nezaapp.Shared.Services
+@inject SeoMetadataService SeoMetadataService
+
+<PageTitle>@_metadata.PageTitle</PageTitle>
+
+<HeadContent>
+    <meta name="description" content="@_metadata.Description" />
+    <meta name="keywords" content="@_metadata.Keywords" />
+    <meta name="robots" content="@_metadata.Robots" />
+    @if (!string.IsNullOrWhiteSpace(_metadata.Author))
+    {
+        <meta name="author" content="@_metadata.Author" />
+    }
+    <meta property="og:type" content="@_metadata.Type" />
+    <meta property="og:site_name" content="@_metadata.SiteName" />
+    <meta property="og:title" content="@_metadata.PageTitle" />
+    <meta property="og:description" content="@_metadata.Description" />
+    <meta property="og:url" content="@_metadata.CanonicalUrl" />
+    <meta property="og:image" content="@_metadata.ImageUrl" />
+    <meta property="og:locale" content="@_metadata.Locale" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="@_metadata.PageTitle" />
+    <meta name="twitter:description" content="@_metadata.Description" />
+    <meta name="twitter:image" content="@_metadata.ImageUrl" />
+    @if (!string.IsNullOrWhiteSpace(_metadata.TwitterSite))
+    {
+        <meta name="twitter:site" content="@_metadata.TwitterSite" />
+    }
+    <link rel="canonical" href="@_metadata.CanonicalUrl" />
+    @if (!string.IsNullOrWhiteSpace(_metadata.StructuredDataJson))
+    {
+        <script type="application/ld+json">@((MarkupString)_metadata.StructuredDataJson)</script>
+    }
+</HeadContent>
+
+@code {
+    private SeoMetadata _metadata = new(
+        PageTitle: "Nezaapp",
+        Description: string.Empty,
+        Keywords: string.Empty,
+        CanonicalUrl: string.Empty,
+        ImageUrl: string.Empty,
+        Robots: "index,follow",
+        Type: "website",
+        Locale: "th_TH",
+        SiteName: "Nezaapp",
+        Author: null,
+        TwitterSite: null,
+        StructuredDataJson: null);
+
+    [Parameter]
+    public string? Title { get; set; }
+
+    [Parameter]
+    public string? Description { get; set; }
+
+    [Parameter]
+    public string? Keywords { get; set; }
+
+    [Parameter]
+    public string? CanonicalPath { get; set; }
+
+    [Parameter]
+    public string? ImagePath { get; set; }
+
+    [Parameter]
+    public string Type { get; set; } = "website";
+
+    [Parameter]
+    public bool NoIndex { get; set; }
+
+    [Parameter]
+    public string? StructuredDataJson { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        _metadata = SeoMetadataService.Build(new SeoPageDefinition(
+            Title: Title,
+            Description: Description,
+            Keywords: Keywords,
+            CanonicalPath: CanonicalPath,
+            ImagePath: ImagePath,
+            Type: Type,
+            NoIndex: NoIndex,
+            StructuredDataJson: StructuredDataJson));
+    }
+}

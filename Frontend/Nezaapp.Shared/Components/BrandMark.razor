@@ -1,0 +1,21 @@
+<MudLink Href="/" Underline="Underline.None" Color="Color.Inherit">
+    <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+        <MudAvatar Variant="Variant.Filled" Color="Color.Secondary" Size="Size.Large">N</MudAvatar>
+
+        <MudStack Spacing="0">
+            <MudText Typo="Typo.subtitle1" Class="mud-inherit-text">@Title</MudText>
+            @if (!string.IsNullOrWhiteSpace(Subtitle))
+            {
+                <MudText Typo="Typo.caption" Class="mud-inherit-text">@Subtitle</MudText>
+            }
+        </MudStack>
+    </MudStack>
+</MudLink>
+
+@code {
+    [Parameter]
+    public string Title { get; set; } = "Nezaapp";
+
+    [Parameter]
+    public string? Subtitle { get; set; } = "Modular UI";
+}
